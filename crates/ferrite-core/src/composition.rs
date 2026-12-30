@@ -45,6 +45,15 @@ mod tests {
     }
 
     #[test]
+    fn ignores_non_ascii_pinyin_input() {
+        let mut composition = Composition::new();
+        for input in ['n', 'i', '3', '-', ' ', '你', 'é'] {
+            composition.push(input);
+        }
+        assert_eq!(composition.as_str(), "ni");
+    }
+
+    #[test]
     fn backspace_removes_one_letter() {
         let mut composition = Composition::new();
         composition.push('n');

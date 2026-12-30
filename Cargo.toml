@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/ferrite-core", "crates/ferrite-tsf"]
+members = ["crates/ferrite-core", "crates/ferrite-tsf", "crates/ferrite-tsf-host"]
 resolver = "2"
 
 [workspace.package]

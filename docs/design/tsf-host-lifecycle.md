@@ -1,0 +1,39 @@
+# ferrite-tsf-host 生命周期
+
+## 目标
+
+`ferrite-tsf-host` 把 `ferrite-tsf` 的平台无关事件适配器接到文本上下文。当前 crate 不直接绑定 Windows COM，使用 `TextServiceContext` trait 表达宿主需要执行的四类操作；后续 Windows TSF 实现可以用 `ITfContext` 包装器实现该 trait。
+
+## 生命周期
+
+```text
+Created -> Registered -> Focused
+             ^             |
+             |             v
+          Suspended <------+
+
+Created / Registered / Focused / Suspended -> Shutdown
+```
+
+- `Created`：对象已经创建，但尚未注册为文本服务。
+- `Registered`：完成 TSF 注册，可以获得焦点。
+- `Focused`：允许处理键盘事件并更新当前文本上下文。
+- `Suspended`：失去焦点或暂时停用；组合串和候选会被清空，重新注册后才能再次聚焦。
+- `Shutdown`：清理组合串后终止，后续操作返回 `AlreadyShutdown`。
+
+`handle_key` 只在 `Focused` 状态接受事件。状态不满足时返回 `HostError`，不会修改核心或文本上下文。
+
+## 文本上下文接口
+
+`TextServiceContext` 的实现负责把适配层副作用映射到 Windows TSF：
+
+- `update_composition`：更新预编辑文本和候选快照。
+- `clear_composition`：清空预编辑文本和候选窗口。
+- `commit_text`：向当前 `ITfContext` 提交最终文本。
+- `mode_changed`：更新输入模式指示器或配置状态。
+
+`Commit` 会先提交文本，再清空组合；`ModeChanged` 在标记要求清空时同步清空预编辑文本。候选排序和学习仍完全由 `ferrite-core` 负责。
+
+## Windows 实现边界
+
+真实 Windows TSF 层需要在后续阶段实现 COM 类、文本服务注册、焦点事件、`ITfContext` 编辑会话和候选窗口定位。该层可以复用 `TsfHost`，不应把 Windows 句柄、COM 生命周期或注册表逻辑放回 `ferrite-core` / `ferrite-tsf`。

@@ -1,0 +1,13 @@
+[package]
+name = "ferrite-tsf"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Platform-neutral event adapter boundary for Ferrite IM Windows TSF"
+
+[dependencies]
+ferrite-core = { path = "../ferrite-core" }
+
+[lints]
+workspace = true

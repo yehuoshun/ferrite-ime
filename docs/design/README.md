@@ -7,5 +7,6 @@
 - Rust 核心与 Windows TSF 的边界
 - 词库格式和候选排序
 - 配置、学习数据和数据目录
+- [`ferrite-tsf` 适配边界](tsf-adapter-boundary.md)
 
 每个主题单独成文，单个 Markdown 文件不得超过 300 行。

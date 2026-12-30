@@ -42,6 +42,7 @@ Rust 核心尽量保持平台无关，Windows TSF 层负责系统事件、文本
 
 ## 文档
 
+- [文档目录](docs/README.md)
 - [MVP 需求与验收标准](REQUIREMENTS.md)
 - [English README](README_EN.md)
 

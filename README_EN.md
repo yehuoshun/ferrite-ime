@@ -42,6 +42,7 @@ The Rust core will remain as platform-independent as practical. The Windows TSF 
 
 ## Documentation
 
+- [Documentation index](docs/README.md)
 - [MVP requirements and acceptance criteria](REQUIREMENTS.md)
 - [中文 README](README.md)
 

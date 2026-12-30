@@ -9,5 +9,6 @@
 - 配置、学习数据和数据目录
 - [`ferrite-tsf` 适配边界](tsf-adapter-boundary.md)
 - [`ferrite-tsf-host` 生命周期](tsf-host-lifecycle.md)
+- [`ferrite-tsf-windows` 按键边界](tsf-windows-key-sink.md)
 
 每个主题单独成文，单个 Markdown 文件不得超过 300 行。

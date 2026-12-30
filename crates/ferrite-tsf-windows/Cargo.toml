@@ -6,9 +6,16 @@ license.workspace = true
 rust-version.workspace = true
 description = "Windows TSF key event boundary for Ferrite IM"
 
+[features]
+default = []
+com = ["dep:windows"]
+
 [dependencies]
 ferrite-tsf = { path = "../ferrite-tsf" }
 ferrite-tsf-host = { path = "../ferrite-tsf-host" }
+
+[target.'cfg(all(windows, target_env = "msvc"))'.dependencies]
+windows = { version = "0.58", optional = true, features = ["Win32_UI_TextServices"] }
 
 [lints]
 workspace = true

@@ -21,6 +21,8 @@
 
 `WindowsKeySink` 不直接持有 COM 接口、窗口句柄或 `ITfContext`。文本提交和预编辑更新仍通过 `TextServiceContext` 注入；候选排序、学习和组合输入由核心及平台无关适配层负责。
 
-## 后续 COM 实现
+## COM feature 边界
 
-后续 Windows 专用实现需要在本 crate 内增加 COM 类和 TSF 注册代码，把 `ITfKeyEventSink` 的 ABI 方法转发到 `WindowsKeySink`，并用真实 `ITfContext` 包装器实现 `TextServiceContext`。该实现需要在带 Windows SDK 和 MSVC linker 的环境验证；当前仓库的 GNU 目标验证只覆盖安全 façade 与跨平台状态机。
+在 Windows MSVC 目标启用 `com` feature 后，crate 暴露 `ComTsfBridge`。它使用 `windows` crate 生成的 `ITfContext` wrapper 保存当前上下文引用，并把 `ITfKeyEventSink` 的 `OnTestKeyDown`、`OnTestKeyUp`、`OnKeyDown` 和 `OnKeyUp` 转发到 `WindowsKeySink`。COM 引用计数由生成的 wrapper 管理；本桥接层不使用裸指针或手动 `AddRef` / `Release`。
+
+这个 bridge 只定义安全状态和回调转发，不宣称已经完成完整的 COM 类注册、TSF profile 注册、edit session 或 DLL 导出。下一阶段需要在带 Windows SDK 和 MSVC linker 的环境补齐这些 ABI 细节，并用真实 `ITfContext` edit session 实现 `TextServiceContext`。

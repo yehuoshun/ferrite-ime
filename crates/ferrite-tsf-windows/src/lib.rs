@@ -1,6 +1,12 @@
 use ferrite_tsf::KeyEvent;
 use ferrite_tsf_host::{DispatchResult, HostError, TextServiceContext, TsfHost};
 
+#[cfg(all(windows, target_env = "msvc", feature = "com"))]
+mod com;
+
+#[cfg(all(windows, target_env = "msvc", feature = "com"))]
+pub use com::ComTsfBridge;
+
 /// Windows virtual-key codes consumed by the first TSF key sink.
 pub mod virtual_key {
     pub const BACKSPACE: u16 = 0x08;

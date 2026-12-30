@@ -13,6 +13,13 @@ impl Dictionary {
         Self::default()
     }
 
+    /// Creates the small built-in dictionary used by the first runnable demo.
+    pub fn with_defaults() -> Self {
+        let mut dictionary = Self::new();
+        dictionary.insert("nihao", ["你好", "你号"]);
+        dictionary
+    }
+
     pub fn insert<I, W>(&mut self, pinyin: impl Into<String>, words: I)
     where
         I: IntoIterator<Item = W>,
@@ -44,5 +51,17 @@ mod tests {
         let candidates = dictionary.candidates("nihao");
         assert_eq!(candidates[0].text(), "你好");
         assert_eq!(candidates.len(), 2);
+    }
+
+    #[test]
+    fn provides_the_first_demo_phrase() {
+        let candidates = Dictionary::with_defaults().candidates("nihao");
+        assert_eq!(
+            candidates
+                .iter()
+                .map(|candidate| candidate.text())
+                .collect::<Vec<_>>(),
+            ["你好", "你号"]
+        );
     }
 }

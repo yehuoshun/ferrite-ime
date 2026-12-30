@@ -21,6 +21,11 @@ impl Engine {
         }
     }
 
+    /// Creates an engine with the built-in dictionary used by the first demo.
+    pub fn with_default_dictionary() -> Self {
+        Self::new(Dictionary::with_defaults())
+    }
+
     pub fn input(&mut self, input: char) -> &[Candidate] {
         self.composition.push(input);
         self.refresh_candidates();
@@ -60,8 +65,11 @@ impl Engine {
 
     fn refresh_candidates(&mut self) {
         self.candidates = self.dictionary.candidates(self.composition.as_str());
-        self.candidates.sort_by_key(|candidate| {
-            -(self.learning.frequency(candidate.text()) as i64) * 100 + candidate.score()
+        self.candidates.sort_by(|left, right| {
+            self.learning
+                .frequency(right.text())
+                .cmp(&self.learning.frequency(left.text()))
+                .then_with(|| right.score().cmp(&left.score()))
         });
     }
 }
@@ -81,5 +89,36 @@ mod tests {
         }
         assert_eq!(engine.select(0).as_deref(), Some("你好"));
         assert!(engine.composition().is_empty());
+    }
+
+    #[test]
+    fn default_engine_completes_nihao_flow() {
+        let mut engine = Engine::with_default_dictionary();
+        for input in "nihao".chars() {
+            engine.input(input);
+        }
+
+        assert_eq!(engine.composition(), "nihao");
+        assert_eq!(engine.candidates()[0].text(), "你好");
+        assert_eq!(engine.select(0).as_deref(), Some("你好"));
+        assert!(engine.composition().is_empty());
+        assert!(engine.candidates().is_empty());
+    }
+
+    #[test]
+    fn learned_frequency_moves_a_selected_word_to_the_front() {
+        let mut dictionary = Dictionary::new();
+        dictionary.insert("nihao", ["你好", "你号"]);
+        let mut engine = Engine::new(dictionary);
+
+        for input in "nihao".chars() {
+            engine.input(input);
+        }
+        assert_eq!(engine.select(1).as_deref(), Some("你号"));
+
+        for input in "nihao".chars() {
+            engine.input(input);
+        }
+        assert_eq!(engine.candidates()[0].text(), "你号");
     }
 }

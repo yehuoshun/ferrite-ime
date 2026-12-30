@@ -1,0 +1,14 @@
+[workspace]
+members = ["crates/ferrite-core"]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+license = "TBD"
+rust-version = "1.80"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = "warn"

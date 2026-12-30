@@ -1,0 +1,54 @@
+# ferrite-ime
+
+Rust-powered Chinese input method for Windows.
+
+[中文](README.md) · English
+
+## Project status
+
+The project is preparing for MVP development. The first milestone is a Windows-only, offline-first Simplified Chinese full-pinyin input loop built from a reusable Rust core and a Windows TSF adapter.
+
+## Goals
+
+Ferrite IM is designed for daily personal use, with priority given to:
+
+- Low-latency local text input
+- A clear and controllable privacy boundary
+- Local dictionary lookup and user frequency learning
+- A clear Rust structure that can be maintained over time
+
+## MVP scope
+
+- Platform: Windows
+- System integration: Text Services Framework (TSF)
+- Input scheme: Simplified Chinese full pinyin
+- Default behavior: `Shift` switches Chinese and English modes, `Esc` clears the composition, `Backspace` deletes input, and number keys select candidates
+- Dictionary: an open-source base dictionary with a clear license that permits redistribution
+- Data: frequency, learning results, and configuration are stored locally by default
+- Network: core input, candidate generation, and learning work fully offline by default
+
+The MVP does not include Linux, macOS, or mobile adapters; online candidates; accounts or cloud synchronization; large language model candidates; Traditional Chinese; or Wubi input.
+
+## Design direction
+
+```text
+ferrite-core       Pure Rust engine: state machine, pinyin parsing, dictionary, ranking, learning
+ferrite-tsf        Windows TSF adapter: keyboard events, candidate UI, text submission
+ferrite-config     Configuration and data-directory conventions
+ferrite-installer  Windows installation, registration, and removal flow
+```
+
+The Rust core will remain as platform-independent as practical. The Windows TSF layer will handle system events, text-service lifecycle, candidate-window interaction, and text submission. Linux and macOS can be added later through new adapters.
+
+## Documentation
+
+- [MVP requirements and acceptance criteria](REQUIREMENTS.md)
+- [中文 README](README.md)
+
+## Development status
+
+The repository has completed project initialization and MVP requirements discovery. No installable release is available yet. The dictionary source, TSF process model, candidate-window implementation, configuration data directory, and installer approach will be finalized before implementation.
+
+## License
+
+The project license has not been selected yet. The source, license, and redistribution terms of the base dictionary will be documented before the dictionary is added.

@@ -1,13 +1,54 @@
 # ferrite-ime
 
-A cross-platform input method engine built with Rust.
+Rust 核心驱动的 Windows 中文输入法项目。
 
-## Project status
+[English](README_EN.md) · 中文
 
-The initial requirements interview is complete. The first milestone is a Windows-only, offline Simplified Chinese full-pinyin input loop backed by a reusable Rust core and a Windows TSF adapter.
+## 项目状态
 
-See [REQUIREMENTS.md](REQUIREMENTS.md) for the agreed MVP scope, architecture boundaries, and acceptance criteria.
+项目处于 MVP 开发准备阶段。首个里程碑是 Windows 专用、默认离线的简体中文全拼输入闭环，由可复用的 Rust 核心和 Windows TSF 适配层组成。
 
-## Direction
+## 项目目标
 
-The core will remain platform-independent so Linux and macOS adapters can be considered later. The MVP prioritizes daily personal use, low latency, local dictionary lookup, local frequency learning, and predictable configuration over broad platform coverage.
+Ferrite IM 面向个人日常使用，优先保证：
+
+- 低延迟的本地输入体验
+- 可控的隐私边界
+- 本地词库查询和用户词频学习
+- 清晰、可持续维护的 Rust 工程结构
+
+## MVP 范围
+
+- 平台：Windows
+- 系统接入：Text Services Framework（TSF）
+- 输入方案：简体中文全拼
+- 默认行为：`Shift` 切换中英文，`Esc` 清空组合串，`Backspace` 回删，数字键选词
+- 词库：许可证明确、允许再分发的开源基础词库
+- 数据：词频、学习结果和配置默认保存在本机
+- 网络：核心输入、候选生成和学习默认完全离线
+
+MVP 暂不包含 Linux、macOS、移动端适配，在线候选，账号与云同步，大模型候选，繁体中文和五笔输入方案。
+
+## 设计方向
+
+```text
+ferrite-core       纯 Rust 输入法引擎：状态机、拼音解析、词库、排序、学习
+ferrite-tsf        Windows TSF 适配：键盘事件、候选 UI、文本提交
+ferrite-config     配置读写和数据目录约定
+ferrite-installer  Windows 安装、注册和卸载流程
+```
+
+Rust 核心尽量保持平台无关，Windows TSF 层负责系统事件、文本服务生命周期、候选窗口交互和文本提交。Linux、macOS 等平台可以在后续阶段通过新的适配层接入。
+
+## 文档
+
+- [MVP 需求与验收标准](REQUIREMENTS.md)
+- [English README](README_EN.md)
+
+## 开发状态
+
+当前仓库已完成项目初始化和 MVP 需求调研，尚未发布可安装版本。词库来源、TSF 进程模型、候选窗口实现、配置数据目录和安装包方案将在实现前进一步确定。
+
+## 许可证
+
+项目许可证尚未确定。基础词库的来源、许可证和再分发条件将在引入词库前记录在项目文档中。

@@ -25,4 +25,6 @@
 
 在 Windows MSVC 目标启用 `com` feature 后，crate 暴露 `ComTsfBridge`。它使用 `windows` crate 生成的 `ITfContext` wrapper 保存当前上下文引用，并把 `ITfKeyEventSink` 的 `OnTestKeyDown`、`OnTestKeyUp`、`OnKeyDown` 和 `OnKeyUp` 转发到 `WindowsKeySink`。COM 引用计数由生成的 wrapper 管理；本桥接层不使用裸指针或手动 `AddRef` / `Release`。
 
-这个 bridge 只定义安全状态和回调转发，不宣称已经完成完整的 COM 类注册、TSF profile 注册、edit session 或 DLL 导出。下一阶段需要在带 Windows SDK 和 MSVC linker 的环境补齐这些 ABI 细节，并用真实 `ITfContext` edit session 实现 `TextServiceContext`。
+`WindowsTsfTextService` 在 `com` feature 下把 `ComTsfBridge`、平台无关 `TsfHost` 和当前 `ITfContext` 收口为一个生命周期 façade：`activate` 建立 host 注册状态，`focus_context` 绑定 context 并进入可接收按键的状态，`clear_focus` 调用 host suspend 并释放 context，`deactivate` 清理 host 和 context。`WindowsTsfServiceState` 明确区分 `Created`、`Active`、`Focused`、`Suspended` 和 `Deactivated`，避免失焦后继续消费按键。
+
+这个 bridge 和 façade 只定义安全状态与回调转发，不宣称已经完成完整的 COM 类注册、TSF profile 注册、edit session 或 DLL 导出。下一阶段需要在带 Windows SDK 和 MSVC linker 的环境补齐这些 ABI 细节，并用真实 `ITfContext` edit session 实现 `TextServiceContext`。

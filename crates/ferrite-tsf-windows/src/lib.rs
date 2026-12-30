@@ -5,7 +5,13 @@ use ferrite_tsf_host::{DispatchResult, HostError, TextServiceContext, TsfHost};
 mod com;
 
 #[cfg(all(windows, target_env = "msvc", feature = "com"))]
+mod text_service;
+
+#[cfg(all(windows, target_env = "msvc", feature = "com"))]
 pub use com::ComTsfBridge;
+
+#[cfg(all(windows, target_env = "msvc", feature = "com"))]
+pub use text_service::{WindowsTsfServiceState, WindowsTsfTextService};
 
 /// Windows virtual-key codes consumed by the first TSF key sink.
 pub mod virtual_key {
@@ -83,6 +89,10 @@ impl<C: TextServiceContext> WindowsKeySink<C> {
 
     pub fn focus(&mut self) -> Result<(), WindowsSinkError> {
         self.host.focus().map_err(Into::into)
+    }
+
+    pub fn suspend(&mut self) -> Result<(), WindowsSinkError> {
+        self.host.suspend().map_err(Into::into)
     }
 
     pub fn deactivate(&mut self) -> Result<(), WindowsSinkError> {

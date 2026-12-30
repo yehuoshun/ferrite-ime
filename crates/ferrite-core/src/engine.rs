@@ -1,4 +1,6 @@
-use crate::{candidate::Candidate, composition::Composition, dictionary::Dictionary, learning::LearningStore};
+use crate::{
+    candidate::Candidate, composition::Composition, dictionary::Dictionary, learning::LearningStore,
+};
 
 /// Platform-independent input method engine facade.
 #[derive(Debug)]
@@ -45,7 +47,10 @@ impl Engine {
     }
 
     pub fn select(&mut self, index: usize) -> Option<String> {
-        let word = self.candidates.get(index).map(|candidate| candidate.text().to_owned());
+        let word = self
+            .candidates
+            .get(index)
+            .map(|candidate| candidate.text().to_owned());
         if let Some(word) = &word {
             self.learning.record(word);
             self.clear();

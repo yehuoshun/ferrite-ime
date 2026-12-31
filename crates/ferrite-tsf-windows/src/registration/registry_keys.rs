@@ -25,9 +25,9 @@ pub(super) fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain(std::iter::once(0)).collect()
 }
 
-fn clsid_key_path() -> String {
+pub(super) fn clsid_key_path() -> String {
     format!(
-        "Software\\\\Classes\\\\CLSID\\\\{}",
+        "Software\\Classes\\CLSID\\{}",
         guid_to_registry_string(&TEXT_SERVICE_CLSID)
     )
 }

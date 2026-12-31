@@ -1,5 +1,13 @@
 use super::describe_text_service;
-use super::registry_keys::{decode_utf16_bytes, wide};
+use super::registry_keys::{clsid_key_path, decode_utf16_bytes, wide};
+
+#[test]
+fn clsid_registry_path_uses_single_backslash_separators() {
+    assert_eq!(
+        clsid_key_path(),
+        "Software\\Classes\\CLSID\\{8F3C2B7A-4D56-4E2F-9A1B-6C7D8E9F0A1B}"
+    );
+}
 
 #[test]
 fn wide_is_nul_terminated() {

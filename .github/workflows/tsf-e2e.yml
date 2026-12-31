@@ -45,6 +45,8 @@ jobs:
               [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
               [DllImport("user32.dll")] public static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
               [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+              [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+              [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr hWnd, System.Text.StringBuilder text, int count);
           }
           '@
             $env:FERRITE_DEBUG_LOG = $log
@@ -54,19 +56,22 @@ jobs:
               $p.Refresh()
               Write-Output "NOTEPAD_PID=$($p.Id) HANDLE=$($p.MainWindowHandle)"
               [Win32Key]::ShowWindow($p.MainWindowHandle, 5) | Out-Null
-              [Win32Key]::SetForegroundWindow($p.MainWindowHandle) | Out-Null
+              $fg = [Win32Key]::SetForegroundWindow($p.MainWindowHandle)
+              Write-Output "SETFOREGROUND=$fg FG=$([Win32Key]::GetForegroundWindow())"
               Start-Sleep -Milliseconds 800
-              foreach ($ch in 'nihao'.ToCharArray()) {
-                $vk = [byte][char]::ToUpperInvariant($ch)
-                [Win32Key]::keybd_event($vk, 0, 0, [UIntPtr]::Zero)
-                [Win32Key]::keybd_event($vk, 0, 2, [UIntPtr]::Zero)
-                Start-Sleep -Milliseconds 150
-              }
-              [Win32Key]::keybd_event(0x20, 0, 0, [UIntPtr]::Zero)
-              [Win32Key]::keybd_event(0x20, 0, 2, [UIntPtr]::Zero)
+              $wshell = New-Object -ComObject WScript.Shell
+              $appActivated = $wshell.AppActivate($p.Id)
+              Write-Output "APPACTIVATE=$appActivated"
+              Start-Sleep -Milliseconds 800
+              $fgHandle = [Win32Key]::GetForegroundWindow()
+              $title = New-Object System.Text.StringBuilder 256
+              [Win32Key]::GetWindowText($fgHandle, $title, 256) | Out-Null
+              Write-Output "FG_AFTER=$fgHandle FG_TITLE=$($title.ToString())"
+              $wshell.SendKeys('nihao ')
               Start-Sleep -Seconds 2
               if (Test-Path $log) { Get-Content $log } else { 'NO_DEBUG_LOG' }
               Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+              if (-not (Test-Path $log)) { throw 'debug log not produced: TIP was not loaded or no keys reached Notepad' }
             } finally {
               & $activate cleanup 2>&1 | ForEach-Object { Write-Output $_ }
               & $helper unregister

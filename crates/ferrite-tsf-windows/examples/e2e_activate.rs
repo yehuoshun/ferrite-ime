@@ -20,11 +20,25 @@ use windows::Win32::System::Com::{
 use windows::Win32::UI::Input::KeyboardAndMouse::HKL;
 use windows::Win32::UI::TextServices::{
     CLSID_TF_InputProcessorProfiles, ITfInputProcessorProfileMgr, ITfInputProcessorProfiles,
-    TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE, TF_IPPMF_ENABLEPROFILE, TF_IPPMF_FORSESSION,
-    TF_PROFILETYPE_INPUTPROCESSOR,
+    GUID_TFCAT_TIP_KEYBOARD, TF_INPUTPROCESSORPROFILE, TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE,
+    TF_IPPMF_ENABLEPROFILE, TF_IPPMF_FORSESSION, TF_PROFILETYPE_INPUTPROCESSOR,
 };
 
 const E2E_LANGID: u16 = 0x0409;
+
+fn print_active_profile(manager: &ITfInputProcessorProfileMgr) {
+    let mut profile = TF_INPUTPROCESSORPROFILE::default();
+    match unsafe { manager.GetActiveProfile(&GUID_TFCAT_TIP_KEYBOARD, &mut profile) } {
+        Ok(()) => println!(
+            "active profile: clsid_match={} guid_match={} lang=0x{:04X} flags=0x{:X}",
+            profile.clsid == TEXT_SERVICE_CLSID,
+            profile.guidProfile == TEXT_SERVICE_PROFILE_GUID,
+            profile.langid,
+            profile.dwFlags
+        ),
+        Err(error) => println!("GetActiveProfile failed: {error:?}"),
+    }
+}
 
 fn open_manager() -> (ITfInputProcessorProfiles, ITfInputProcessorProfileMgr) {
     unsafe {
@@ -76,6 +90,7 @@ fn main() {
         }
     }
     if activate(&manager, TEXT_SERVICE_LANGID, "zh-CN product profile") {
+        print_active_profile(&manager);
         println!("activated ferrite profile");
         return;
     }
@@ -103,5 +118,6 @@ fn main() {
     if !activate(&manager, E2E_LANGID, "en-US test profile") {
         process::exit(1);
     }
+    print_active_profile(&manager);
     println!("activated ferrite profile");
 }

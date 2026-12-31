@@ -23,6 +23,7 @@ jobs:
           $failed = $false
           $helper = $null
           $activate = $null
+          $doneCleanup = $false
           try {
             $ErrorActionPreference = 'Stop'
             $helper = (Resolve-Path 'target\debug\ferrite-ime-register.exe').Path
@@ -63,16 +64,69 @@ jobs:
             if (Test-Path $log) { Write-Output '--- ferrite-debug.log ---'; Get-Content $log } else { Write-Output 'NO_DEBUG_LOG' }
             if (-not (Test-Path $log)) { throw 'debug log not produced: TIP was not activated in host process' }
             if ((Get-Content $log -Raw) -notmatch 'StartComposition ok') { throw 'composition did not start in host process' }
+
+            $joined = $hostOutput -join "`n"
+            if ($joined -notmatch 'HOST_RUN_MODE=standard') { throw 'standard host mode missing' }
+            if ($joined -notmatch 'HOST_ACTIVE\[after-for-session\].*clsid_match=True') { throw 'ferrite profile was not active for the session' }
+            if ($joined -notmatch 'HOST_TEXT_DIGIT=你号') { throw 'digit selection did not commit the second candidate' }
+            if ($joined -notmatch 'HOST_SHIFT_CANDIDATES=True') { throw 'shift did not switch back to Chinese composition' }
+            if ($joined -notmatch 'HOST_TEXT_SHIFT=ab你好') { throw 'shift English/Chinese toggle produced wrong text' }
+            if ($joined -notmatch 'HOST_TEXT_BACKSPACE=你好') { throw 'backspace did not restore nihao candidates' }
+            if ($joined -notmatch 'HOST_ESCAPE_VISIBLE_BEFORE=True') { throw 'candidate window was not visible before escape' }
+            if ($joined -notmatch "HOST_TEXT_ESCAPE=`n") { throw 'escape did not clear the composition text' }
+            if ($joined -notmatch 'HOST_ESCAPE_HIDDEN=True') { throw 'escape did not hide the candidate window' }
+            if ($joined -notmatch 'HOST_CLICK_WINDOW_FOUND=True') { throw 'candidate window was not found for the click test' }
+            if ($joined -notmatch 'HOST_TEXT_CLICK=你号') { throw 'clicking the second candidate did not commit it' }
+            if ($joined -notmatch 'HOST_BLUR_VISIBLE_BEFORE=True') { throw 'candidate window was not visible before blur' }
+            if ($joined -notmatch 'HOST_CANDIDATE_WINDOW_HIDDEN_ON_BLUR=True') { throw 'candidate window stayed visible after focus loss' }
+
+            Write-Output '--- paged candidate scenario ---'
+            $dataDir = Join-Path $env:RUNNER_TEMP 'ferrite-e2e-data'
+            New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
+            $configLines = @('version=1', 'candidate_count=1', 'theme=system', 'toggle_mode=shift', 'prev_page=pageup', 'next_page=pagedown') -join "`n"
+            Set-Content -Path (Join-Path $dataDir 'config.conf') -Value ($configLines + "`n") -Encoding utf8NoBOM
+            $env:FERRITE_IME_DATA_DIR = $dataDir
+            $env:FERRITE_E2E_PAGE_TESTS = '1'
+            $pagedOutput = & $activate host 2>&1
+            $pagedOutput | ForEach-Object { Write-Output $_ }
+            Write-Output "HOST_PAGED_EXIT=$LASTEXITCODE"
+            $pagedJoined = $pagedOutput -join "`n"
+            if ($LASTEXITCODE -ne 0) { throw 'paged host exited non-zero' }
+            if ($pagedJoined -notmatch 'HOST_RUN_MODE=paged') { throw 'paged host mode missing' }
+            if ($pagedJoined -notmatch 'HOST_PAGE_CANDIDATES=True') { throw 'paged candidate window was not visible' }
+            if ($pagedJoined -notmatch 'HOST_TEXT_PAGE_NEXT=你号') { throw 'PageDown did not reach the second page' }
+            if ($pagedJoined -notmatch 'HOST_TEXT_PAGE_PREV=你好') { throw 'PageUp did not return to the first page' }
+            Remove-Item Env:FERRITE_IME_DATA_DIR -ErrorAction SilentlyContinue
+            Remove-Item Env:FERRITE_E2E_PAGE_TESTS -ErrorAction SilentlyContinue
+
+            Write-Output '--- unregistered host check ---'
+            & $activate cleanup 2>&1 | ForEach-Object { Write-Output $_ }
+            & $helper unregister
+            Write-Output "UNREGISTER_EXIT=$LASTEXITCODE"
+            if ($LASTEXITCODE -ne 0) { throw "unregister failed: $LASTEXITCODE" }
+            $doneCleanup = $true
+            $env:FERRITE_E2E_UNREGISTERED = '1'
+            $unregisteredOutput = & $activate host 2>&1
+            $unregisteredOutput | ForEach-Object { Write-Output $_ }
+            Write-Output "HOST_UNREGISTERED_EXIT=$LASTEXITCODE"
+            $unregisteredJoined = $unregisteredOutput -join "`n"
+            if ($LASTEXITCODE -ne 0) { throw 'unregistered host exited non-zero' }
+            if ($unregisteredJoined -notmatch 'HOST_RUN_MODE=unregistered') { throw 'unregistered host mode missing' }
+            if ($unregisteredJoined -notmatch 'HOST_DLL_LOADED=False') { throw 'TIP DLL was still loaded after unregister' }
+            if ($unregisteredJoined -notmatch 'HOST_UNREGISTERED_TEXT=nihao') { throw 'unregistered host did not receive raw keys as text' }
+            Remove-Item Env:FERRITE_E2E_UNREGISTERED -ErrorAction SilentlyContinue
           } catch {
             $failed = $true
             Write-Output "E2E_ERROR: $($_.Exception.Message)"
           } finally {
-            if ($activate -ne $null) {
-              & $activate cleanup 2>&1 | ForEach-Object { Write-Output $_ }
-            }
-            if ($helper -ne $null) {
-              & $helper unregister
-              Write-Output "UNREGISTER_EXIT=$LASTEXITCODE"
+            if (-not $doneCleanup) {
+              if ($activate -ne $null) {
+                & $activate cleanup 2>&1 | ForEach-Object { Write-Output $_ }
+              }
+              if ($helper -ne $null) {
+                & $helper unregister
+                Write-Output "UNREGISTER_EXIT=$LASTEXITCODE"
+              }
             }
             Stop-Transcript | Out-Null
           }

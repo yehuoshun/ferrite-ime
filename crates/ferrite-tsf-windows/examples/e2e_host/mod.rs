@@ -27,6 +27,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
 
 use ferrite_tsf_windows::{TEXT_SERVICE_CLSID, TEXT_SERVICE_PROFILE_GUID};
 
+mod mvp;
+
 const E2E_LANGID: u16 = 0x0409;
 
 unsafe extern "system" fn window_proc(
@@ -198,53 +200,32 @@ pub fn run() -> i32 {
         windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow() == hwnd
     });
 
-    activate(
-        TF_IPPMF_FORPROCESS | TF_IPPMF_ENABLEPROFILE | TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE,
-        "for-process",
-    );
-    pump(Duration::from_millis(800));
-    report_active("after-for-process");
-    activate(
-        TF_IPPMF_FORSESSION | TF_IPPMF_ENABLEPROFILE | TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE,
-        "for-session",
-    );
-    pump(Duration::from_millis(800));
-    report_active("after-for-session");
-
-    clear_edit(edit);
-    type_text("nihao");
-    pump(Duration::from_millis(500));
-    println!(
-        "HOST_CANDIDATE_WINDOW_VISIBLE={}",
-        candidate_window_visible()
-    );
-    press_key(0x20);
-    pump(Duration::from_millis(800));
-    println!("HOST_TEXT={}", edit_text(edit));
-    println!(
-        "HOST_CANDIDATE_WINDOW_HIDDEN={}",
-        !candidate_window_visible()
-    );
-    clear_edit(edit);
-    type_text("nihao");
-    press_key(0x28);
-    press_key(0x20);
-    pump(Duration::from_millis(800));
-    println!("HOST_TEXT_ARROW={}", edit_text(edit));
-    clear_edit(edit);
-    type_text("nihao");
-    press_key(0xbe);
-    pump(Duration::from_millis(800));
-    println!("HOST_TEXT_PUNCT={}", edit_text(edit));
-    clear_edit(edit);
-    press_key(0xbe);
-    pump(Duration::from_millis(800));
-    println!("HOST_TEXT_PUNCT_ONLY={}", edit_text(edit));
-    clear_edit(edit);
-    type_text("nihao");
-    press_key(0x0d);
-    pump(Duration::from_millis(800));
-    println!("HOST_TEXT_ENTER={}", edit_text(edit));
+    let unregistered = env::var_os("FERRITE_E2E_UNREGISTERED").is_some();
+    let page_mode = env::var_os("FERRITE_E2E_PAGE_TESTS").is_some();
+    if unregistered {
+        println!("HOST_RUN_MODE=unregistered");
+        mvp::run_unregistered(edit);
+    } else {
+        activate(
+            TF_IPPMF_FORPROCESS | TF_IPPMF_ENABLEPROFILE | TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE,
+            "for-process",
+        );
+        pump(Duration::from_millis(800));
+        report_active("after-for-process");
+        activate(
+            TF_IPPMF_FORSESSION | TF_IPPMF_ENABLEPROFILE | TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE,
+            "for-session",
+        );
+        pump(Duration::from_millis(800));
+        report_active("after-for-session");
+        if page_mode {
+            println!("HOST_RUN_MODE=paged");
+            mvp::run_paged(edit);
+        } else {
+            println!("HOST_RUN_MODE=standard");
+            mvp::run_standard(hwnd, edit);
+        }
+    }
     let loaded = unsafe { GetModuleHandleW(w!("ferrite_tsf_windows.dll")) }.is_ok();
     println!("HOST_DLL_LOADED={loaded}");
     if let Ok(path) = env::var("FERRITE_DEBUG_LOG") {

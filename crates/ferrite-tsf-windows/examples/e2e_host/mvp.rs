@@ -145,25 +145,26 @@ pub(super) fn run_standard(hwnd: HWND, edit: HWND) {
 
 /// Runs with `candidate_count=1` so `nihao` has two pages and page keys matter.
 pub(super) fn run_paged(edit: HWND) {
+    // PageDown then PageUp returns to page 1; no candidate has been learned yet.
     clear_edit(edit);
     type_text("nihao");
     pump(Duration::from_millis(600));
     println!("HOST_PAGE_CANDIDATES={}", candidate_window_visible());
-    press_key(VK_PAGE_DOWN);
-    pump(Duration::from_millis(250));
-    press_key(VK_SPACE);
-    pump(Duration::from_millis(800));
-    println!("HOST_TEXT_PAGE_NEXT={}", edit_text(edit));
-
-    clear_edit(edit);
-    type_text("nihao");
-    pump(Duration::from_millis(500));
     press_key(VK_PAGE_DOWN);
     press_key(VK_PAGE_UP);
     pump(Duration::from_millis(250));
     press_key(VK_SPACE);
     pump(Duration::from_millis(800));
     println!("HOST_TEXT_PAGE_PREV={}", edit_text(edit));
+
+    clear_edit(edit);
+    type_text("nihao");
+    pump(Duration::from_millis(500));
+    press_key(VK_PAGE_DOWN);
+    pump(Duration::from_millis(250));
+    press_key(VK_SPACE);
+    pump(Duration::from_millis(800));
+    println!("HOST_TEXT_PAGE_NEXT={}", edit_text(edit));
 }
 
 /// Runs after the profile/COM class are unregistered: keys must pass through.

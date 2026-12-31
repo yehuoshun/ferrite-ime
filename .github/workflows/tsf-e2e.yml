@@ -24,6 +24,9 @@ jobs:
           $transcript = Join-Path $logDir 'smoke.txt'
           Start-Transcript -Path $transcript -Force | Out-Null
           $failed = $false
+          $helper = $null
+          $activate = $null
+          $form = $null
           try {
             $ErrorActionPreference = 'Stop'
             $helper = (Resolve-Path 'target\debug\ferrite-ime-register.exe').Path
@@ -38,53 +41,50 @@ jobs:
             & $activate 2>&1 | ForEach-Object { Write-Output $_ }
             Write-Output "ACTIVATE_EXIT=$LASTEXITCODE"
             if ($LASTEXITCODE -ne 0) { throw "activate failed: $LASTEXITCODE" }
-            Add-Type @'
-          using System;
-          using System.Runtime.InteropServices;
-          public static class Win32Key {
-              [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
-              [DllImport("user32.dll")] public static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
-              [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
-              [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
-              [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr hWnd, System.Text.StringBuilder text, int count);
-          }
-          '@
+
+            Add-Type -AssemblyName System.Windows.Forms
             $env:FERRITE_DEBUG_LOG = $log
-            try {
-              $p = Start-Process notepad.exe -PassThru
-              Start-Sleep -Seconds 3
-              $p.Refresh()
-              Write-Output "NOTEPAD_PID=$($p.Id) HANDLE=$($p.MainWindowHandle)"
-              [Win32Key]::ShowWindow($p.MainWindowHandle, 5) | Out-Null
-              $fg = [Win32Key]::SetForegroundWindow($p.MainWindowHandle)
-              Write-Output "SETFOREGROUND=$fg FG=$([Win32Key]::GetForegroundWindow())"
-              Start-Sleep -Milliseconds 800
-              $wshell = New-Object -ComObject WScript.Shell
-              $appActivated = $wshell.AppActivate($p.Id)
-              Write-Output "APPACTIVATE=$appActivated"
-              Start-Sleep -Milliseconds 800
-              $fgHandle = [Win32Key]::GetForegroundWindow()
-              $title = New-Object System.Text.StringBuilder 256
-              [Win32Key]::GetWindowText($fgHandle, $title, 256) | Out-Null
-              Write-Output "FG_AFTER=$fgHandle FG_TITLE=$($title.ToString())"
-              $wshell.SendKeys('nihao ')
-              Start-Sleep -Seconds 2
-              if (Test-Path $log) { Get-Content $log } else { 'NO_DEBUG_LOG' }
-              Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-              if (-not (Test-Path $log)) { throw 'debug log not produced: TIP was not loaded or no keys reached Notepad' }
-            } finally {
-              & $activate cleanup 2>&1 | ForEach-Object { Write-Output $_ }
-              & $helper unregister
-              Write-Output "UNREGISTER_EXIT=$LASTEXITCODE"
-              if (Test-Path $log) {
-                Write-Output '--- ferrite-debug.log ---'
-                Get-Content $log
-              }
+            $form = New-Object System.Windows.Forms.Form
+            $form.Text = 'Ferrite E2E'
+            $form.Width = 480
+            $form.Height = 240
+            $form.TopMost = $true
+            $textBox = New-Object System.Windows.Forms.RichTextBox
+            $textBox.Dock = 'Fill'
+            $textBox.Multiline = $true
+            $form.Controls.Add($textBox)
+            $form.Show()
+            [System.Windows.Forms.Application]::DoEvents()
+            $form.Activate()
+            $textBox.Focus()
+            Start-Sleep -Milliseconds 1200
+            [System.Windows.Forms.Application]::DoEvents()
+            Write-Output "HOST_FOCUSED=$($form.Focused) HANDLE=$($form.Handle)"
+            Write-Output 'typing via SendKeys'
+            foreach ($ch in 'nihao '.ToCharArray()) {
+              [System.Windows.Forms.SendKeys]::SendWait([string]$ch)
+              [System.Windows.Forms.Application]::DoEvents()
+              Start-Sleep -Milliseconds 150
             }
+            Start-Sleep -Seconds 2
+            [System.Windows.Forms.Application]::DoEvents()
+            Write-Output "HOST_TEXT=$($textBox.Text)"
+            Write-Output "HOST_FOCUSED_AFTER=$($form.Focused)"
+            if (Test-Path $log) { Write-Output '--- ferrite-debug.log ---'; Get-Content $log } else { Write-Output 'NO_DEBUG_LOG' }
+            $form.Close()
+            if (-not (Test-Path $log)) { throw 'debug log not produced: TIP was not activated in host process' }
           } catch {
             $failed = $true
             Write-Output "E2E_ERROR: $($_.Exception.Message)"
           } finally {
+            if ($form -ne $null) { $form.Dispose() }
+            if ($activate -ne $null) {
+              & $activate cleanup 2>&1 | ForEach-Object { Write-Output $_ }
+            }
+            if ($helper -ne $null) {
+              & $helper unregister
+              Write-Output "UNREGISTER_EXIT=$LASTEXITCODE"
+            }
             Stop-Transcript | Out-Null
           }
           if ($failed) { exit 1 }

@@ -44,39 +44,39 @@ jobs:
             Write-Output "ACTIVATE_EXIT=$LASTEXITCODE"
             if ($LASTEXITCODE -ne 0) { throw "activate failed: $LASTEXITCODE" }
 
-            @'
-Add-Type -AssemblyName System.Windows.Forms
-$form = New-Object System.Windows.Forms.Form
-$form.Text = 'Ferrite E2E'
-$form.Width = 480
-$form.Height = 240
-$form.TopMost = $true
-$textBox = New-Object System.Windows.Forms.RichTextBox
-$textBox.Dock = 'Fill'
-$textBox.Multiline = $true
-$form.Controls.Add($textBox)
-$form.Show()
-[System.Windows.Forms.Application]::DoEvents()
-$form.Activate()
-$textBox.Focus()
-Start-Sleep -Milliseconds 1500
-[System.Windows.Forms.Application]::DoEvents()
-$mods = [System.Diagnostics.Process]::GetCurrentProcess().Modules | Where-Object { $_.ModuleName -like '*ferrite*' } | ForEach-Object { $_.FileName }
-Write-Output "HOST_FOCUSED=$($textBox.Focused) CONTAINS_FOCUS=$($form.ContainsFocus) HANDLE=$($form.Handle) STA=$([System.Threading.Thread]::CurrentThread.GetApartmentState())"
-Write-Output "HOST_MODULES_BEFORE=$($mods -join ';')"
-foreach ($ch in 'nihao '.ToCharArray()) {
-  [System.Windows.Forms.SendKeys]::SendWait([string]$ch)
-  [System.Windows.Forms.Application]::DoEvents()
-  Start-Sleep -Milliseconds 150
-}
-Start-Sleep -Seconds 2
-[System.Windows.Forms.Application]::DoEvents()
-$mods = [System.Diagnostics.Process]::GetCurrentProcess().Modules | Where-Object { $_.ModuleName -like '*ferrite*' } | ForEach-Object { $_.FileName }
-Write-Output "HOST_TEXT=$($textBox.Text)"
-Write-Output "HOST_MODULES_AFTER=$($mods -join ';')"
-Write-Output "HOST_FOCUSED_AFTER=$($textBox.Focused)"
-$form.Close()
-'@ | Set-Content -Path $hostScript -Encoding utf8
+          @'
+          Add-Type -AssemblyName System.Windows.Forms
+          $form = New-Object System.Windows.Forms.Form
+          $form.Text = 'Ferrite E2E'
+          $form.Width = 480
+          $form.Height = 240
+          $form.TopMost = $true
+          $textBox = New-Object System.Windows.Forms.RichTextBox
+          $textBox.Dock = 'Fill'
+          $textBox.Multiline = $true
+          $form.Controls.Add($textBox)
+          $form.Show()
+          [System.Windows.Forms.Application]::DoEvents()
+          $form.Activate()
+          $textBox.Focus()
+          Start-Sleep -Milliseconds 1500
+          [System.Windows.Forms.Application]::DoEvents()
+          $mods = [System.Diagnostics.Process]::GetCurrentProcess().Modules | Where-Object { $_.ModuleName -like '*ferrite*' } | ForEach-Object { $_.FileName }
+          Write-Output "HOST_FOCUSED=$($textBox.Focused) CONTAINS_FOCUS=$($form.ContainsFocus) HANDLE=$($form.Handle) STA=$([System.Threading.Thread]::CurrentThread.GetApartmentState())"
+          Write-Output "HOST_MODULES_BEFORE=$($mods -join ';')"
+          foreach ($ch in 'nihao '.ToCharArray()) {
+            [System.Windows.Forms.SendKeys]::SendWait([string]$ch)
+            [System.Windows.Forms.Application]::DoEvents()
+            Start-Sleep -Milliseconds 150
+          }
+          Start-Sleep -Seconds 2
+          [System.Windows.Forms.Application]::DoEvents()
+          $mods = [System.Diagnostics.Process]::GetCurrentProcess().Modules | Where-Object { $_.ModuleName -like '*ferrite*' } | ForEach-Object { $_.FileName }
+          Write-Output "HOST_TEXT=$($textBox.Text)"
+          Write-Output "HOST_MODULES_AFTER=$($mods -join ';')"
+          Write-Output "HOST_FOCUSED_AFTER=$($textBox.Focused)"
+          $form.Close()
+          '@ | Set-Content -Path $hostScript -Encoding utf8
 
             $env:FERRITE_DEBUG_LOG = $log
             Write-Output 'waiting 75s for TSF profile catalog convergence'

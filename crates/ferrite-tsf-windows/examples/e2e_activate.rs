@@ -7,7 +7,7 @@
 #![cfg(all(windows, feature = "com"))]
 #![allow(unsafe_code)]
 
-use std::{env, process, ptr};
+use std::{env, process};
 
 use ferrite_tsf_windows::{
     TEXT_SERVICE_CLSID, TEXT_SERVICE_DESCRIPTION, TEXT_SERVICE_LANGID, TEXT_SERVICE_PROFILE_GUID,
@@ -17,7 +17,7 @@ use windows::Win32::Foundation::BOOL;
 use windows::Win32::System::Com::{
     CoCreateInstance, CoInitializeEx, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED,
 };
-use windows::Win32::UI::Input::KeyboardAndMouse::HKL;
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetKeyboardLayout, HKL};
 use windows::Win32::UI::TextServices::{
     CLSID_TF_InputProcessorProfiles, ITfInputProcessorProfileMgr, ITfInputProcessorProfiles,
     GUID_TFCAT_TIP_KEYBOARD, TF_INPUTPROCESSORPROFILE, TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE,
@@ -26,15 +26,20 @@ use windows::Win32::UI::TextServices::{
 
 const E2E_LANGID: u16 = 0x0409;
 
+fn hkl_text(hkl: HKL) -> String {
+    format!("0x{:016X}", hkl.0 as usize)
+}
+
 fn print_active_profile(manager: &ITfInputProcessorProfileMgr) {
     let mut profile = TF_INPUTPROCESSORPROFILE::default();
     match unsafe { manager.GetActiveProfile(&GUID_TFCAT_TIP_KEYBOARD, &mut profile) } {
         Ok(()) => println!(
-            "active profile: clsid_match={} guid_match={} lang=0x{:04X} flags=0x{:X} clsid={:?} guid={:?}",
+            "active profile: clsid_match={} guid_match={} lang=0x{:04X} flags=0x{:X} catid={:?} clsid={:?} guid={:?}",
             profile.clsid == TEXT_SERVICE_CLSID,
             profile.guidProfile == TEXT_SERVICE_PROFILE_GUID,
             profile.langid,
             profile.dwFlags,
+            profile.catid,
             profile.clsid,
             profile.guidProfile
         ),
@@ -54,7 +59,7 @@ fn open_manager() -> (ITfInputProcessorProfiles, ITfInputProcessorProfileMgr) {
     }
 }
 
-fn activate(manager: &ITfInputProcessorProfileMgr, langid: u16, label: &str) -> bool {
+fn activate(manager: &ITfInputProcessorProfileMgr, langid: u16, label: &str, hkl: HKL) -> bool {
     let flags =
         TF_IPPMF_FORSESSION | TF_IPPMF_ENABLEPROFILE | TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE;
     let result = unsafe {
@@ -63,11 +68,14 @@ fn activate(manager: &ITfInputProcessorProfileMgr, langid: u16, label: &str) -> 
             langid,
             &TEXT_SERVICE_CLSID,
             &TEXT_SERVICE_PROFILE_GUID,
-            HKL(ptr::null_mut()),
+            hkl,
             flags,
         )
     };
-    println!("ActivateProfile {label} lang=0x{langid:04X} flags=0x{flags:08X}: {result:?}");
+    println!(
+        "ActivateProfile {label} lang=0x{langid:04X} flags=0x{flags:08X} hkl={}: {result:?}",
+        hkl_text(hkl)
+    );
     result.is_ok()
 }
 
@@ -86,12 +94,19 @@ fn main() {
         println!("UnregisterProfile en-US test profile: {result:?}");
         return;
     }
+    let thread_hkl = unsafe { GetKeyboardLayout(0) };
+    println!("thread keyboard layout: {}", hkl_text(thread_hkl));
     unsafe {
         if let Ok(langid) = profiles.GetCurrentLanguage() {
             println!("current language: 0x{langid:04X}");
         }
     }
-    if activate(&manager, TEXT_SERVICE_LANGID, "zh-CN product profile") {
+    if activate(
+        &manager,
+        TEXT_SERVICE_LANGID,
+        "zh-CN product profile",
+        thread_hkl,
+    ) {
         print_active_profile(&manager);
         println!("activated ferrite profile");
         return;
@@ -110,7 +125,7 @@ fn main() {
             description_slice,
             &[],
             0,
-            HKL(ptr::null_mut()),
+            thread_hkl,
             0,
             BOOL(1),
             0,
@@ -143,15 +158,22 @@ fn main() {
             E2E_LANGID,
             &TEXT_SERVICE_CLSID,
             &TEXT_SERVICE_PROFILE_GUID,
-            HKL(ptr::null_mut()),
+            thread_hkl,
             &mut profile,
         )
     };
     println!(
-        "GetProfile en-US: {queried:?} flags=0x{:X} caps=0x{:X}",
-        profile.dwFlags, profile.dwCaps
+        "GetProfile en-US: {queried:?} flags=0x{:X} caps=0x{:X} catid={:?} hkl={}",
+        profile.dwFlags,
+        profile.dwCaps,
+        profile.catid,
+        if profile.hkl == thread_hkl {
+            "match"
+        } else {
+            "diff"
+        }
     );
-    if !activate(&manager, E2E_LANGID, "en-US test profile") {
+    if !activate(&manager, E2E_LANGID, "en-US test profile", thread_hkl) {
         process::exit(1);
     }
     print_active_profile(&manager);

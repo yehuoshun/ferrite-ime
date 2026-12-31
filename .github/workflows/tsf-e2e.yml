@@ -59,7 +59,9 @@ jobs:
             $textBox.Focus()
             Start-Sleep -Milliseconds 1200
             [System.Windows.Forms.Application]::DoEvents()
-            Write-Output "HOST_FOCUSED=$($form.Focused) HANDLE=$($form.Handle)"
+            $mods = [System.Diagnostics.Process]::GetCurrentProcess().Modules | Where-Object { $_.ModuleName -like '*ferrite*' } | ForEach-Object { $_.FileName }
+            Write-Output "HOST_FOCUSED=$($form.Focused) TEXTBOX_FOCUSED=$($textBox.Focused) CONTAINS_FOCUS=$($form.ContainsFocus) HANDLE=$($form.Handle)"
+            Write-Output "HOST_MODULES_BEFORE=$($mods -join ';')"
             Write-Output 'typing via SendKeys'
             foreach ($ch in 'nihao '.ToCharArray()) {
               [System.Windows.Forms.SendKeys]::SendWait([string]$ch)
@@ -68,8 +70,10 @@ jobs:
             }
             Start-Sleep -Seconds 2
             [System.Windows.Forms.Application]::DoEvents()
+            $mods = [System.Diagnostics.Process]::GetCurrentProcess().Modules | Where-Object { $_.ModuleName -like '*ferrite*' } | ForEach-Object { $_.FileName }
             Write-Output "HOST_TEXT=$($textBox.Text)"
-            Write-Output "HOST_FOCUSED_AFTER=$($form.Focused)"
+            Write-Output "HOST_MODULES_AFTER=$($mods -join ';')"
+            Write-Output "HOST_FOCUSED_AFTER=$($textBox.Focused)"
             if (Test-Path $log) { Write-Output '--- ferrite-debug.log ---'; Get-Content $log } else { Write-Output 'NO_DEBUG_LOG' }
             $form.Close()
             if (-not (Test-Path $log)) { throw 'debug log not produced: TIP was not activated in host process' }

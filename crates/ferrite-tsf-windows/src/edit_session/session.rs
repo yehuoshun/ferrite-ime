@@ -91,16 +91,33 @@ impl TextEditSession {
                 EditAction::None => {}
                 EditAction::StartComposition => {
                     let range = current_selection_range(&context, ec)?;
-                    let context_composition: ITfContextComposition = context.cast()?;
-                    let composition = context_composition.StartComposition(
+                    let context_composition: ITfContextComposition = match context.cast() {
+                        Ok(composition) => composition,
+                        Err(error) => {
+                            crate::debug_log::log(&format!(
+                                "context.cast<ITfContextComposition> failed: {error:?}"
+                            ));
+                            return Err(error);
+                        }
+                    };
+                    let composition = match context_composition.StartComposition(
                         ec,
                         &range,
                         None::<&ITfCompositionSink>,
-                    )?;
+                    ) {
+                        Ok(composition) => composition,
+                        Err(error) => {
+                            crate::debug_log::log(&format!("StartComposition failed: {error:?}"));
+                            return Err(error);
+                        }
+                    };
+                    crate::debug_log::log("StartComposition returned composition");
                     let composition_range = composition.GetRange()?;
+                    crate::debug_log::log("composition.GetRange ok");
                     if let Err(error) =
                         composition_range.SetText(ec, 0, operation_text(&self.operation))
                     {
+                        crate::debug_log::log(&format!("composition SetText failed: {error:?}"));
                         let _ = composition.EndComposition(ec);
                         return Err(error);
                     }
@@ -162,14 +179,19 @@ fn current_selection_range(context: &ITfContext, ec: u32) -> windows::core::Resu
     let mut selection = TF_SELECTION::default();
     let mut fetched = 0u32;
     // SAFETY: `ec` is the active edit cookie from `DoEditSession`.
-    unsafe {
+    let result = unsafe {
         context.GetSelection(
             ec,
             TF_DEFAULT_SELECTION,
             std::slice::from_mut(&mut selection),
             &mut fetched,
-        )?
+        )
     };
+    crate::debug_log::log(&format!(
+        "GetSelection -> {result:?} fetched={fetched} has_range={}",
+        selection.range.is_some()
+    ));
+    result?;
     let range = std::mem::ManuallyDrop::into_inner(selection.range);
     range.ok_or_else(disconnected)
 }

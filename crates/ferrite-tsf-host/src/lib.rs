@@ -1,4 +1,11 @@
+use std::path::PathBuf;
+
+use ferrite_config::Config;
+use ferrite_core::{Dictionary, Engine};
 use ferrite_tsf::{AdapterEffect, CandidateItem, InputMode, KeyEvent, TsfAdapter};
+
+mod runtime;
+pub use runtime::{HostRuntime, RuntimeLoadError};
 
 /// Lifecycle states required before a text service can consume keys.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -40,6 +47,11 @@ pub struct TsfHost<C> {
     adapter: TsfAdapter,
     context: C,
     lifecycle: HostLifecycle,
+    config: Config,
+    learning_path: Option<PathBuf>,
+    persisted_selections: u64,
+    learning_error: Option<String>,
+    runtime_warning: Option<String>,
 }
 
 impl<C: TextServiceContext> TsfHost<C> {
@@ -48,6 +60,32 @@ impl<C: TextServiceContext> TsfHost<C> {
             adapter: TsfAdapter::with_default_engine(candidate_limit),
             context,
             lifecycle: HostLifecycle::Created,
+            config: Config {
+                candidate_count: candidate_limit,
+                ..Config::default()
+            },
+            learning_path: None,
+            persisted_selections: 0,
+            learning_error: None,
+            runtime_warning: None,
+        }
+    }
+
+    /// 使用 `HostRuntime` 的配置与学习数据构建宿主。
+    pub fn with_runtime(context: C, runtime: &HostRuntime) -> Self {
+        let adapter = TsfAdapter::new(
+            Engine::with_learning(Dictionary::with_defaults(), runtime.learning().clone()),
+            runtime.candidate_limit(),
+        );
+        Self {
+            adapter,
+            context,
+            lifecycle: HostLifecycle::Created,
+            config: runtime.config().clone(),
+            learning_path: Some(runtime.learning_path().to_path_buf()),
+            persisted_selections: 0,
+            learning_error: None,
+            runtime_warning: runtime.load_warning().map(str::to_owned),
         }
     }
 
@@ -61,6 +99,21 @@ impl<C: TextServiceContext> TsfHost<C> {
 
     pub fn context_mut(&mut self) -> &mut C {
         &mut self.context
+    }
+
+    /// 当前宿主使用的配置（候选数量已应用于适配层）。
+    pub fn config(&self) -> &Config {
+        &self.config
+    }
+
+    /// 运行时加载失败并回退默认值时记录的错误说明。
+    pub fn runtime_warning(&self) -> Option<&str> {
+        self.runtime_warning.as_deref()
+    }
+
+    /// 最近一次学习数据落盘失败的原因；下次保存成功后清空。
+    pub fn learning_error(&self) -> Option<&str> {
+        self.learning_error.as_deref()
     }
 
     pub fn register(&mut self) -> Result<(), HostError> {
@@ -106,6 +159,7 @@ impl<C: TextServiceContext> TsfHost<C> {
         }
         self.adapter.handle_key(KeyEvent::Escape);
         self.context.clear_composition();
+        self.persist_learning();
         self.lifecycle = HostLifecycle::Shutdown;
         Ok(())
     }
@@ -123,8 +177,27 @@ impl<C: TextServiceContext> TsfHost<C> {
 
         let effect = self.adapter.handle_key(event);
         apply_effect(&mut self.context, &effect);
+        self.persist_learning();
         let consumed = !matches!(effect, AdapterEffect::None);
         Ok(DispatchResult { consumed, effect })
+    }
+
+    fn persist_learning(&mut self) {
+        let selections = self.adapter.selection_count();
+        if selections == self.persisted_selections {
+            return;
+        }
+        let Some(path) = self.learning_path.as_deref() else {
+            self.persisted_selections = selections;
+            return;
+        };
+        match self.adapter.learning().save(path) {
+            Ok(()) => {
+                self.persisted_selections = selections;
+                self.learning_error = None;
+            }
+            Err(error) => self.learning_error = Some(error.to_string()),
+        }
     }
 }
 
@@ -152,96 +225,4 @@ fn apply_effect<C: TextServiceContext>(context: &mut C, effect: &AdapterEffect) 
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{HostError, HostLifecycle, TextServiceContext, TsfHost};
-    use ferrite_tsf::{CandidateItem, InputMode, KeyEvent};
-
-    #[derive(Debug, Default, PartialEq, Eq)]
-    struct FakeContext {
-        composition: String,
-        candidates: Vec<CandidateItem>,
-        committed: Vec<String>,
-        mode: Option<InputMode>,
-    }
-
-    impl TextServiceContext for FakeContext {
-        fn update_composition(&mut self, text: &str, candidates: &[CandidateItem]) {
-            self.composition = text.to_owned();
-            self.candidates = candidates.to_vec();
-        }
-
-        fn clear_composition(&mut self) {
-            self.composition.clear();
-            self.candidates.clear();
-        }
-
-        fn commit_text(&mut self, text: &str) {
-            self.committed.push(text.to_owned());
-        }
-
-        fn mode_changed(&mut self, mode: InputMode) {
-            self.mode = Some(mode);
-        }
-    }
-
-    fn focused_host() -> TsfHost<FakeContext> {
-        let mut host = TsfHost::new(FakeContext::default(), 5);
-        host.register().expect("created hosts register");
-        host.focus().expect("registered hosts focus");
-        host
-    }
-
-    #[test]
-    fn lifecycle_blocks_keys_until_context_is_focused() {
-        let mut host = TsfHost::new(FakeContext::default(), 5);
-        assert_eq!(host.lifecycle(), HostLifecycle::Created);
-        assert_eq!(
-            host.handle_key(KeyEvent::Character('n')),
-            Err(HostError::NotFocused)
-        );
-        host.register().expect("created hosts register");
-        assert_eq!(host.lifecycle(), HostLifecycle::Registered);
-        host.focus().expect("registered hosts focus");
-        assert!(host.handle_key(KeyEvent::Character('n')).is_ok());
-    }
-
-    #[test]
-    fn host_applies_nihao_commit_to_text_context() {
-        let mut host = focused_host();
-        for character in "nihao".chars() {
-            host.handle_key(KeyEvent::Character(character))
-                .expect("focused host accepts keys");
-        }
-        let result = host
-            .handle_key(KeyEvent::Digit(1))
-            .expect("candidate selection succeeds");
-        assert!(result.consumed);
-        assert_eq!(host.context().committed, vec!["你好"]);
-        assert!(host.context().composition.is_empty());
-    }
-
-    #[test]
-    fn suspend_clears_composition_and_requires_refocus() {
-        let mut host = focused_host();
-        host.handle_key(KeyEvent::Character('n'))
-            .expect("focused host accepts keys");
-        host.suspend().expect("focused host suspends");
-        assert_eq!(host.lifecycle(), HostLifecycle::Suspended);
-        assert!(host.context().composition.is_empty());
-        assert_eq!(
-            host.handle_key(KeyEvent::Character('i')),
-            Err(HostError::NotFocused)
-        );
-    }
-
-    #[test]
-    fn shift_forwards_mode_change_and_clears_context() {
-        let mut host = focused_host();
-        host.handle_key(KeyEvent::Character('n'))
-            .expect("focused host accepts keys");
-        host.handle_key(KeyEvent::Shift)
-            .expect("focused host accepts mode changes");
-        assert_eq!(host.context().mode, Some(InputMode::English));
-        assert!(host.context().composition.is_empty());
-    }
-}
+mod tests;

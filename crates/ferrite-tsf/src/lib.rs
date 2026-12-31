@@ -55,6 +55,7 @@ pub struct TsfAdapter {
     engine: Engine,
     mode: InputMode,
     candidate_limit: usize,
+    selection_count: u64,
 }
 
 impl TsfAdapter {
@@ -63,6 +64,7 @@ impl TsfAdapter {
             engine,
             mode: InputMode::Chinese,
             candidate_limit,
+            selection_count: 0,
         }
     }
 
@@ -76,6 +78,16 @@ impl TsfAdapter {
 
     pub fn composition(&self) -> &str {
         self.engine.composition()
+    }
+
+    /// 核心引擎持有的学习数据（用于持久化）。
+    pub fn learning(&self) -> &ferrite_core::LearningStore {
+        self.engine.learning()
+    }
+
+    /// 已成功提交的选词次数，供宿主判断何时需要落盘。
+    pub fn selection_count(&self) -> u64 {
+        self.selection_count
     }
 
     pub fn handle_key(&mut self, event: KeyEvent) -> AdapterEffect {
@@ -131,9 +143,17 @@ impl TsfAdapter {
         if index >= self.candidate_limit {
             return AdapterEffect::None;
         }
-        self.engine
+        match self
+            .engine
             .select(index)
             .map_or(AdapterEffect::None, AdapterEffect::Commit)
+        {
+            AdapterEffect::None => AdapterEffect::None,
+            commit => {
+                self.selection_count = self.selection_count.saturating_add(1);
+                commit
+            }
+        }
     }
 }
 
@@ -172,6 +192,22 @@ mod tests {
             AdapterEffect::Commit("你好".to_owned())
         );
         assert!(adapter.composition().is_empty());
+    }
+
+    #[test]
+    fn selection_count_and_learning_track_only_committed_selections() {
+        let mut adapter = TsfAdapter::with_default_engine(5);
+        assert_eq!(adapter.selection_count(), 0);
+        adapter.handle_key(KeyEvent::Digit(1));
+        assert_eq!(adapter.selection_count(), 0);
+        for character in "nihao".chars() {
+            adapter.handle_key(KeyEvent::Character(character));
+        }
+        adapter.handle_key(KeyEvent::Digit(9));
+        assert_eq!(adapter.selection_count(), 0);
+        adapter.handle_key(KeyEvent::Digit(1));
+        assert_eq!(adapter.selection_count(), 1);
+        assert_eq!(adapter.learning().frequency("你好"), 1);
     }
 
     #[test]

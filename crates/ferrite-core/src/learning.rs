@@ -4,7 +4,7 @@ use std::io;
 use std::path::Path;
 
 /// Local user frequency data used to adjust candidate ordering.
-#[derive(Debug, Default, PartialEq, Eq)]
+#[derive(Debug, Default, PartialEq, Eq, Clone)]
 pub struct LearningStore {
     counts: HashMap<String, u64>,
 }

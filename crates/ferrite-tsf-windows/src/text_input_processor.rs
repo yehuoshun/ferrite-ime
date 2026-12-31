@@ -18,8 +18,7 @@ use crate::tsf_bindings::{
     ITfTextInputProcessor, ITfTextInputProcessor_Impl, ITfThreadMgrEventSink,
     ITfThreadMgrEventSink_Impl,
 };
-
-pub(crate) const DEFAULT_CANDIDATE_LIMIT: usize = 5;
+use ferrite_tsf_host::HostRuntime;
 
 struct TsfRuntime {
     service: WindowsTsfTextService,
@@ -35,11 +34,26 @@ pub(crate) struct TsfTextServiceCom {
 }
 
 impl TsfTextServiceCom {
+    #[cfg(test)]
     pub(crate) fn new(candidate_limit: usize) -> Self {
+        Self::from_service(WindowsTsfTextService::new(candidate_limit))
+    }
+
+    /// 从 `data_dir()` 加载配置与学习数据后创建文本服务对象。
+    pub(crate) fn from_default_runtime() -> Self {
+        let runtime = HostRuntime::from_default_data_dir();
+        Self::from_runtime(&runtime)
+    }
+
+    pub(crate) fn from_runtime(runtime: &HostRuntime) -> Self {
+        Self::from_service(WindowsTsfTextService::with_runtime(runtime))
+    }
+
+    fn from_service(service: WindowsTsfTextService) -> Self {
         object_created();
         Self {
             runtime: RefCell::new(TsfRuntime {
-                service: WindowsTsfTextService::new(candidate_limit),
+                service,
                 thread_mgr: None,
                 key_sink: None,
                 tid: 0,

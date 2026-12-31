@@ -2,7 +2,7 @@
 
 use windows::Win32::UI::TextServices::ITfContext;
 
-use ferrite_tsf_host::HostError;
+use ferrite_tsf_host::{HostError, HostRuntime};
 
 use crate::{ComTsfBridge, WindowsSinkError};
 
@@ -32,6 +32,15 @@ impl WindowsTsfTextService {
     pub fn new(candidate_limit: usize) -> Self {
         Self {
             bridge: ComTsfBridge::new(candidate_limit),
+            state: WindowsTsfServiceState::Created,
+            thread_id: 0,
+        }
+    }
+
+    /// 使用运行时配置与学习数据构建文本服务。
+    pub fn with_runtime(runtime: &HostRuntime) -> Self {
+        Self {
+            bridge: ComTsfBridge::with_runtime(runtime),
             state: WindowsTsfServiceState::Created,
             thread_id: 0,
         }

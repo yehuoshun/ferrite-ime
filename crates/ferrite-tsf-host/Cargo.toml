@@ -7,6 +7,8 @@ rust-version.workspace = true
 description = "Windows TSF host façade for Ferrite IM text service integration"
 
 [dependencies]
+ferrite-config = { path = "../ferrite-config" }
+ferrite-core = { path = "../ferrite-core" }
 ferrite-tsf = { path = "../ferrite-tsf" }
 
 [lints]

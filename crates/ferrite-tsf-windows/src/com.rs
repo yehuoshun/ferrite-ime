@@ -11,6 +11,7 @@ use windows::Win32::UI::TextServices::ITfContext;
 
 use crate::edit_session::TsfEditSessionContext;
 use crate::{WindowsKeySink, WindowsSinkError};
+use ferrite_tsf_host::HostRuntime;
 
 /// Local declaration of the TSF `ITfKeyEventSink` vtable.
 ///
@@ -78,6 +79,16 @@ impl ComTsfBridge {
             key_sink: Rc::new(RefCell::new(WindowsKeySink::new(
                 TsfEditSessionContext::new(),
                 candidate_limit,
+            ))),
+        }
+    }
+
+    /// 使用从数据目录加载的配置与学习数据构建 COM key sink。
+    pub fn with_runtime(runtime: &HostRuntime) -> Self {
+        Self {
+            key_sink: Rc::new(RefCell::new(WindowsKeySink::with_runtime(
+                TsfEditSessionContext::new(),
+                runtime,
             ))),
         }
     }

@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use windows::core::{ComObject, Error, IUnknown, Interface, GUID, HRESULT};
 use windows::Win32::Foundation::{BOOL, CLASS_E_CLASSNOTAVAILABLE, E_POINTER, S_FALSE, S_OK};
 
-use crate::text_input_processor::{TsfTextServiceCom, DEFAULT_CANDIDATE_LIMIT};
+use crate::text_input_processor::TsfTextServiceCom;
 use crate::tsf_bindings::{IClassFactory, IClassFactory_Impl, TEXT_SERVICE_CLSID};
 
 const CLASS_E_NOAGGREGATION: HRESULT = HRESULT(0x80040110u32 as i32);
@@ -65,7 +65,7 @@ impl IClassFactory_Impl for TsfClassFactory_Impl {
             return Err(Error::from_hresult(E_POINTER));
         }
         *ppv = std::ptr::null_mut();
-        let object = ComObject::new(TsfTextServiceCom::new(DEFAULT_CANDIDATE_LIMIT));
+        let object = ComObject::new(TsfTextServiceCom::from_default_runtime());
         let unknown = object.to_interface::<IUnknown>();
         (unknown.vtable().QueryInterface)(unknown.as_raw(), riid, ppv).ok()
     }

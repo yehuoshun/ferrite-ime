@@ -1,5 +1,5 @@
 use ferrite_tsf::KeyEvent;
-use ferrite_tsf_host::{DispatchResult, HostError, TextServiceContext, TsfHost};
+use ferrite_tsf_host::{DispatchResult, HostError, HostRuntime, TextServiceContext, TsfHost};
 
 #[cfg(all(windows, feature = "com"))]
 mod com;
@@ -79,6 +79,13 @@ impl<C: TextServiceContext> WindowsKeySink<C> {
     pub fn new(context: C, candidate_limit: usize) -> Self {
         Self {
             host: TsfHost::new(context, candidate_limit),
+        }
+    }
+
+    /// 使用从数据目录加载的配置与学习数据构造按键 sink。
+    pub fn with_runtime(context: C, runtime: &HostRuntime) -> Self {
+        Self {
+            host: TsfHost::with_runtime(context, runtime),
         }
     }
 
@@ -211,6 +218,38 @@ mod tests {
         sink.focus().expect("sink focuses");
         assert!(sink.on_test_key_down(virtual_key::LETTER_A));
         assert!(!sink.on_test_key_down(0x70));
+    }
+
+    #[test]
+    fn key_sink_with_runtime_applies_runtime_config_to_host() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("..")
+            .join("target")
+            .join("tmp")
+            .join(format!(
+                "ferrite-tsf-windows-keysink-{}",
+                std::process::id()
+            ));
+        let runtime = ferrite_tsf_host::HostRuntime::default_at(&dir);
+        let mut sink = WindowsKeySink::with_runtime(FakeContext::default(), &runtime);
+        sink.activate().expect("sink activates");
+        sink.focus().expect("sink focuses");
+        for virtual_key in [0x4e, 0x49, 0x48, 0x41, 0x4f] {
+            sink.on_key_down(virtual_key).expect("letter is supported");
+        }
+        let result = sink
+            .on_key_down(virtual_key::DIGIT_1)
+            .expect("candidate key is supported");
+        assert_eq!(
+            result.effect,
+            ferrite_tsf::AdapterEffect::Commit("你好".to_owned())
+        );
+        assert_eq!(sink.host().config().candidate_count, 5);
+        let learning_file = dir.join("learning.tsv");
+        assert!(learning_file.exists(), "选择后应落盘学习数据");
+        std::fs::remove_file(&learning_file).expect("learning removed");
+        std::fs::remove_dir(&dir).expect("test dir removed");
     }
 
     #[test]

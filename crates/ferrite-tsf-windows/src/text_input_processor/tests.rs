@@ -12,6 +12,47 @@ use crate::text_service::WindowsTsfServiceState;
 use crate::tsf_bindings::ITfTextInputProcessor as LocalProcessor;
 
 #[test]
+fn runtime_loaded_from_data_dir_reaches_the_text_service() {
+    use std::fs;
+    use std::path::Path;
+
+    use ferrite_config::{config_path, Config};
+    use ferrite_tsf_host::HostRuntime;
+
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("..")
+        .join("target")
+        .join("tmp")
+        .join(format!(
+            "ferrite-tsf-windows-runtime-{}",
+            std::process::id()
+        ));
+    fs::create_dir_all(&dir).expect("test dir created");
+    Config {
+        candidate_count: 1,
+        ..Config::default()
+    }
+    .save(&dir)
+    .expect("config saves");
+    let runtime = HostRuntime::load(&dir).expect("runtime loads");
+    let object = ComObject::new(TsfTextServiceCom::from_runtime(&runtime));
+    let limit = object
+        .get()
+        .runtime
+        .borrow()
+        .service
+        .bridge()
+        .key_sink()
+        .host()
+        .config()
+        .candidate_count;
+    assert_eq!(limit, 1);
+    fs::remove_file(config_path(&dir)).expect("config removed");
+    fs::remove_dir(&dir).expect("test dir removed");
+}
+
+#[test]
 fn activate_rejects_a_null_thread_manager_and_deactivate_accepts_a_fresh_object() {
     let object = ComObject::new(TsfTextServiceCom::new(5));
     let local: LocalProcessor = object.to_interface();

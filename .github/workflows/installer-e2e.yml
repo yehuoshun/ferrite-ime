@@ -74,12 +74,10 @@ jobs:
             if (-not (Test-Path (Join-Path $dataDir $name))) { throw "user data was deleted by uninstall: $name" }
           }
 
-          # register again then unregister so the runner ends in a clean state.
-          & $register register (Join-Path $installDir 'ferrite_tsf_windows.dll')
-          & $register unregister
-          if ($LASTEXITCODE -ne 0) { throw 'unregister failed' }
-          & $register status
-          if ($LASTEXITCODE -eq 0) { throw 'text service still registered after unregister' }
+          # uninstall 已随清单反注册 text service；status 应报告 not registered。
+          $statusAfter = & $register status
+          $statusAfter | ForEach-Object { Write-Output $_ }
+          if (($statusAfter -join "`n") -notmatch 'not registered') { throw 'text service still registered after uninstall' }
 
           # purge-data: dry run lists files without deleting, --yes deletes them.
           & $installer purge-data --data-dir $dataDir

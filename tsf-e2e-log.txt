@@ -1,0 +1,1792 @@
+**********************
+PowerShell transcript start
+Start time: 20261231055925
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\2c3afcc6-e4c9-4096-8fd7-fc8e4b35e4d4.ps1'
+Process ID: 3856
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+HELPER=D:\a\ferrite-ime\ferrite-ime\target\debug\ferrite-ime-register.exe DLL=D:\a\ferrite-ime\ferrite-ime\target\debug\ferrite_tsf_windows.dll
+SESSION_ID=2 USER=runneradmin
+CTFMON pid=6512 session=2
+
+REGISTER_EXIT=0
+thread keyboard layout: 0x0000000004090409
+current language: 0x0409
+ActivateProfile zh-CN product profile lang=0x0804 flags=0x20000005 hkl=0x0000000000000000: Err(Error { code: HRESULT(0x80004005), message: "Unspecified error" })
+zh-CN profile not activatable here; registering en-US test profile
+RegisterProfile en-US test profile: Ok(())
+InstallLayoutOrTip en-US install flags=0x0: ok=true
+EnableLanguageProfile en-US: Ok(())
+ChangeCurrentLanguage en-US: Ok(())
+ActivateLanguageProfile en-US: Ok(())
+SetDefaultLanguageProfile en-US: Err(Error { code: HRESULT(0x80004005), message: "Unspecified error" })
+GetProfile en-US: Ok(()) flags=0x3 caps=0x0 catid=00000000-0000-0000-0000-000000000000 hkl=diff
+ActivateProfile en-US test profile lang=0x0409 flags=0x20000005 hkl=0x0000000000000000: Ok(())
+active profile: clsid_match=false guid_match=false lang=0x0409 flags=0x3 catid=34745C63-B2F0-4784-8B67-5E12C8701A31 clsid=00000000-0000-0000-0000-000000000000 guid=00000000-0000-0000-0000-000000000000
+CoCreateInstance(ferrite TIP)=Ok
+active profile: clsid_match=false guid_match=false lang=0x0409 flags=0x3 catid=34745C63-B2F0-4784-8B67-5E12C8701A31 clsid=00000000-0000-0000-0000-000000000000 guid=00000000-0000-0000-0000-000000000000
+activated ferrite profile active=false
+ACTIVATE_EXIT=0
+active profile: clsid_match=false guid_match=false lang=0x0409 flags=0x3 catid=34745C63-B2F0-4784-8B67-5E12C8701A31 clsid=00000000-0000-0000-0000-000000000000 guid=00000000-0000-0000-0000-000000000000
+ferrite profile is NOT active
+active profile: clsid_match=false guid_match=false lang=0x0409 flags=0x3 catid=34745C63-B2F0-4784-8B67-5E12C8701A31 clsid=00000000-0000-0000-0000-000000000000 guid=00000000-0000-0000-0000-000000000000
+ferrite profile is NOT active
+active profile: clsid_match=false guid_match=false lang=0x0409 flags=0x3 catid=34745C63-B2F0-4784-8B67-5E12C8701A31 clsid=00000000-0000-0000-0000-000000000000 guid=00000000-0000-0000-0000-000000000000
+ferrite profile is NOT active
+active profile: clsid_match=false guid_match=false lang=0x0409 flags=0x3 catid=34745C63-B2F0-4784-8B67-5E12C8701A31 clsid=00000000-0000-0000-0000-000000000000 guid=00000000-0000-0000-0000-000000000000
+ferrite profile is NOT active
+active profile: clsid_match=false guid_match=false lang=0x0409 flags=0x3 catid=34745C63-B2F0-4784-8B67-5E12C8701A31 clsid=00000000-0000-0000-0000-000000000000 guid=00000000-0000-0000-0000-000000000000
+ferrite profile is NOT active
+active profile: clsid_match=false guid_match=false lang=0x0409 flags=0x3 catid=34745C63-B2F0-4784-8B67-5E12C8701A31 clsid=00000000-0000-0000-0000-000000000000 guid=00000000-0000-0000-0000-000000000000
+ferrite profile is NOT active
+active profile: clsid_match=false guid_match=false lang=0x0409 flags=0x3 catid=34745C63-B2F0-4784-8B67-5E12C8701A31 clsid=00000000-0000-0000-0000-000000000000 guid=00000000-0000-0000-0000-000000000000
+ferrite profile is NOT active
+active profile: clsid_match=false guid_match=false lang=0x0409 flags=0x3 catid=34745C63-B2F0-4784-8B67-5E12C8701A31 clsid=00000000-0000-0000-0000-000000000000 guid=00000000-0000-0000-0000-000000000000
+ferrite profile is NOT active
+active profile: clsid_match=false guid_match=false lang=0x0409 flags=0x3 catid=34745C63-B2F0-4784-8B67-5E12C8701A31 clsid=00000000-0000-0000-0000-000000000000 guid=00000000-0000-0000-0000-000000000000
+ferrite profile is NOT active
+active profile: clsid_match=false guid_match=false lang=0x0409 flags=0x3 catid=34745C63-B2F0-4784-8B67-5E12C8701A31 clsid=00000000-0000-0000-0000-000000000000 guid=00000000-0000-0000-0000-000000000000
+ferrite profile is NOT active
+active profile: clsid_match=false guid_match=false lang=0x0409 flags=0x3 catid=34745C63-B2F0-4784-8B67-5E12C8701A31 clsid=00000000-0000-0000-0000-000000000000 guid=00000000-0000-0000-0000-000000000000
+ferrite profile is NOT active
+active profile: clsid_match=false guid_match=false lang=0x0409 flags=0x3 catid=34745C63-B2F0-4784-8B67-5E12C8701A31 clsid=00000000-0000-0000-0000-000000000000 guid=00000000-0000-0000-0000-000000000000
+ferrite profile is NOT active
+active profile: clsid_match=false guid_match=false lang=0x0409 flags=0x3 catid=34745C63-B2F0-4784-8B67-5E12C8701A31 clsid=00000000-0000-0000-0000-000000000000 guid=00000000-0000-0000-0000-000000000000
+ferrite profile is NOT active
+active profile: clsid_match=false guid_match=false lang=0x0409 flags=0x3 catid=34745C63-B2F0-4784-8B67-5E12C8701A31 clsid=00000000-0000-0000-0000-000000000000 guid=00000000-0000-0000-0000-000000000000
+ferrite profile is NOT active
+active profile: clsid_match=false guid_match=false lang=0x0409 flags=0x3 catid=34745C63-B2F0-4784-8B67-5E12C8701A31 clsid=00000000-0000-0000-0000-000000000000 guid=00000000-0000-0000-0000-000000000000
+ferrite profile is NOT active
+active profile: clsid_match=false guid_match=false lang=0x0409 flags=0x3 catid=34745C63-B2F0-4784-8B67-5E12C8701A31 clsid=00000000-0000-0000-0000-000000000000 guid=00000000-0000-0000-0000-000000000000
+ferrite profile is NOT active
+active profile: clsid_match=false guid_match=false lang=0x0409 flags=0x3 catid=34745C63-B2F0-4784-8B67-5E12C8701A31 clsid=00000000-0000-0000-0000-000000000000 guid=00000000-0000-0000-0000-000000000000
+ferrite profile is NOT active
+active profile: clsid_match=false guid_match=false lang=0x0409 flags=0x3 catid=34745C63-B2F0-4784-8B67-5E12C8701A31 clsid=00000000-0000-0000-0000-000000000000 guid=00000000-0000-0000-0000-000000000000
+ferrite profile is NOT active
+ACTIVE=False
+CTFMON_AFTER_WAIT pid=6512 session=2
+launching e2e_activate host
+HOST_FOCUSED foreground=true
+HOST_ACTIVATE[for-process] flags=0x10000005: Ok(())
+HOST_ACTIVE[after-for-process] clsid_match=true guid_match=true lang=0x0409 flags=0x3
+HOST_ACTIVATE[for-session] flags=0x20000005: Ok(())
+HOST_ACTIVE[after-for-session] clsid_match=true guid_match=true lang=0x0409 flags=0x3
+HOST_RUN_MODE=standard
+HOST_CANDIDATE_WINDOW_VISIBLE=true
+HOST_TEXT=你好
+HOST_CANDIDATE_WINDOW_HIDDEN=true
+HOST_TEXT_ARROW=你号
+HOST_TEXT_PUNCT=你好。
+HOST_TEXT_PUNCT_ONLY=。
+HOST_TEXT_ENTER=你好
+HOST_TEXT_DIGIT=你号
+HOST_SHIFT_CANDIDATES=true
+HOST_TEXT_SHIFT=ab你好
+HOST_TEXT_BACKSPACE=你好
+HOST_ESCAPE_VISIBLE_BEFORE=true
+HOST_TEXT_ESCAPE=
+HOST_ESCAPE_HIDDEN=true
+HOST_CLICK_WINDOW_FOUND=True
+HOST_TEXT_CLICK=你号
+HOST_BLUR_VISIBLE_BEFORE=true
+HOST_CANDIDATE_WINDOW_HIDDEN_ON_BLUR=true
+HOST_DLL_LOADED=true
+HOST_DEBUG_LOG=D:\a\_temp\ferrite-debug.log
+HOST_DEBUG_LOG_CONTENT=Activate start tid=55 ptim_null=false
+Activate advised tid=55 cookie=67108866 context=true
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646595 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646602 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646607 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646612 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646617 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x20 consumed=true
+DoEditSession apply ec=3969646622 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x20 bound=true consumed=true effect=Commit("你好")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646629 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646636 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646641 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646646 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646651 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x28 consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=1
+DoEditSession apply ec=3969646656 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x28 bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 1 }
+OnTestKeyDown vk=0x20 consumed=true
+DoEditSession apply ec=3969646661 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x20 bound=true consumed=true effect=Commit("你号")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646668 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646675 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646680 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646685 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646690 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0xBE consumed=true
+DoEditSession apply ec=3969646695 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0xBE bound=true consumed=true effect=Commit("你好。")
+OnTestKeyDown vk=0xBE consumed=true
+DoEditSession apply ec=3969646703 action=InsertAtSelection has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0xBE bound=true consumed=true effect=Commit("。")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646710 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646717 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646722 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646727 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646732 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x0D consumed=true
+DoEditSession apply ec=3969646737 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x0D bound=true consumed=true effect=Commit("你好")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646744 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646751 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646756 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646761 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646766 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x32 consumed=true
+DoEditSession apply ec=3969646771 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x32 bound=true consumed=true effect=Commit("你号")
+OnTestKeyDown vk=0x10 consumed=true
+OnKeyDown vk=0x10 bound=true consumed=true effect=ModeChanged { mode: English, clear_composition: true }
+OnTestKeyDown vk=0x41 consumed=true
+DoEditSession apply ec=3969646778 action=InsertAtSelection has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=Commit("a")
+OnTestKeyDown vk=0x42 consumed=true
+DoEditSession apply ec=3969646784 action=InsertAtSelection has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x42 bound=true consumed=true effect=Commit("b")
+OnTestKeyDown vk=0x10 consumed=true
+OnKeyDown vk=0x10 bound=true consumed=true effect=ModeChanged { mode: Chinese, clear_composition: true }
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646790 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646797 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646802 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646807 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646812 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x20 consumed=true
+DoEditSession apply ec=3969646817 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x20 bound=true consumed=true effect=Commit("你好")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646824 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646831 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646836 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646841 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646846 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihaoo" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646851 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihaoo", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x08 consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646856 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x08 bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x20 consumed=true
+DoEditSession apply ec=3969646861 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x20 bound=true consumed=true effect=Commit("你好")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646868 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646875 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646880 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646885 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646890 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x1B consumed=true
+DoEditSession apply ec=3969646895 action=ClearAndEnd has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x1B bound=true consumed=true effect=ClearComposition
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646899 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646906 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646911 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646916 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646921 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+DoEditSession apply ec=3969646926 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646933 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646940 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646945 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646950 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646955 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnCompositionTerminated ec=3969646960
+OnSetFocus pdim_null=true context=false
+DoEditSession apply ec=3969646961 action=ClearAndEnd has_composition=true
+DoEditSession failed ec=3969646961 error=Error { code: HRESULT(0x8000FFFF), message: "Catastrophic failure" }
+RequestEditSession ok tid=55 flags=0x7 hr=0x8000FFFF
+OnSetFocus pdim_null=false context=true
+OnSetFocus pdim_null=true context=false
+OnSetFocus pdim_null=false context=true
+OnSetFocus pdim_null=true context=false
+OnSetFocus pdim_null=false context=true
+
+HOST_EXIT=0
+--- ferrite-debug.log ---
+Activate start tid=55 ptim_null=false
+Activate advised tid=55 cookie=67108866 context=true
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646595 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646602 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646607 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646612 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646617 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x20 consumed=true
+DoEditSession apply ec=3969646622 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x20 bound=true consumed=true effect=Commit("你好")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646629 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646636 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646641 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646646 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646651 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x28 consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=1
+DoEditSession apply ec=3969646656 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x28 bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 1 }
+OnTestKeyDown vk=0x20 consumed=true
+DoEditSession apply ec=3969646661 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x20 bound=true consumed=true effect=Commit("你号")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646668 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646675 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646680 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646685 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646690 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0xBE consumed=true
+DoEditSession apply ec=3969646695 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0xBE bound=true consumed=true effect=Commit("你好。")
+OnTestKeyDown vk=0xBE consumed=true
+DoEditSession apply ec=3969646703 action=InsertAtSelection has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0xBE bound=true consumed=true effect=Commit("。")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646710 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646717 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646722 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646727 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646732 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x0D consumed=true
+DoEditSession apply ec=3969646737 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x0D bound=true consumed=true effect=Commit("你好")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646744 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646751 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646756 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646761 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646766 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x32 consumed=true
+DoEditSession apply ec=3969646771 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x32 bound=true consumed=true effect=Commit("你号")
+OnTestKeyDown vk=0x10 consumed=true
+OnKeyDown vk=0x10 bound=true consumed=true effect=ModeChanged { mode: English, clear_composition: true }
+OnTestKeyDown vk=0x41 consumed=true
+DoEditSession apply ec=3969646778 action=InsertAtSelection has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=Commit("a")
+OnTestKeyDown vk=0x42 consumed=true
+DoEditSession apply ec=3969646784 action=InsertAtSelection has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x42 bound=true consumed=true effect=Commit("b")
+OnTestKeyDown vk=0x10 consumed=true
+OnKeyDown vk=0x10 bound=true consumed=true effect=ModeChanged { mode: Chinese, clear_composition: true }
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646790 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646797 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646802 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646807 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646812 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x20 consumed=true
+DoEditSession apply ec=3969646817 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x20 bound=true consumed=true effect=Commit("你好")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646824 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646831 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646836 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646841 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646846 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihaoo" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646851 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihaoo", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x08 consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646856 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x08 bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x20 consumed=true
+DoEditSession apply ec=3969646861 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x20 bound=true consumed=true effect=Commit("你好")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646868 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646875 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646880 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646885 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646890 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x1B consumed=true
+DoEditSession apply ec=3969646895 action=ClearAndEnd has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x1B bound=true consumed=true effect=ClearComposition
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646899 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646906 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646911 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646916 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646921 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+DoEditSession apply ec=3969646926 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646933 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646940 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646945 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646950 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646955 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnCompositionTerminated ec=3969646960
+OnSetFocus pdim_null=true context=false
+DoEditSession apply ec=3969646961 action=ClearAndEnd has_composition=true
+DoEditSession failed ec=3969646961 error=Error { code: HRESULT(0x8000FFFF), message: "Catastrophic failure" }
+RequestEditSession ok tid=55 flags=0x7 hr=0x8000FFFF
+OnSetFocus pdim_null=false context=true
+OnSetFocus pdim_null=true context=false
+OnSetFocus pdim_null=false context=true
+OnSetFocus pdim_null=true context=false
+OnSetFocus pdim_null=false context=true
+--- paged candidate scenario ---
+HOST_FOCUSED foreground=true
+HOST_ACTIVATE[for-process] flags=0x10000005: Ok(())
+HOST_ACTIVE[after-for-process] clsid_match=true guid_match=true lang=0x0409 flags=0x3
+HOST_ACTIVATE[for-session] flags=0x20000005: Ok(())
+HOST_ACTIVE[after-for-session] clsid_match=true guid_match=true lang=0x0409 flags=0x3
+HOST_RUN_MODE=paged
+HOST_PAGE_CANDIDATES=true
+HOST_TEXT_PAGE_PREV=你好
+HOST_TEXT_PAGE_NEXT=你号
+HOST_DLL_LOADED=true
+HOST_DEBUG_LOG=D:\a\_temp\ferrite-debug.log
+HOST_DEBUG_LOG_CONTENT=Activate start tid=55 ptim_null=false
+Activate advised tid=55 cookie=67108866 context=true
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646595 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646602 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646607 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646612 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646617 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x20 consumed=true
+DoEditSession apply ec=3969646622 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x20 bound=true consumed=true effect=Commit("你好")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646629 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646636 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646641 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646646 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646651 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x28 consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=1
+DoEditSession apply ec=3969646656 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x28 bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 1 }
+OnTestKeyDown vk=0x20 consumed=true
+DoEditSession apply ec=3969646661 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x20 bound=true consumed=true effect=Commit("你号")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646668 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646675 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646680 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646685 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646690 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0xBE consumed=true
+DoEditSession apply ec=3969646695 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0xBE bound=true consumed=true effect=Commit("你好。")
+OnTestKeyDown vk=0xBE consumed=true
+DoEditSession apply ec=3969646703 action=InsertAtSelection has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0xBE bound=true consumed=true effect=Commit("。")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646710 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646717 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646722 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646727 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646732 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x0D consumed=true
+DoEditSession apply ec=3969646737 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x0D bound=true consumed=true effect=Commit("你好")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646744 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646751 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646756 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646761 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646766 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x32 consumed=true
+DoEditSession apply ec=3969646771 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x32 bound=true consumed=true effect=Commit("你号")
+OnTestKeyDown vk=0x10 consumed=true
+OnKeyDown vk=0x10 bound=true consumed=true effect=ModeChanged { mode: English, clear_composition: true }
+OnTestKeyDown vk=0x41 consumed=true
+DoEditSession apply ec=3969646778 action=InsertAtSelection has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=Commit("a")
+OnTestKeyDown vk=0x42 consumed=true
+DoEditSession apply ec=3969646784 action=InsertAtSelection has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x42 bound=true consumed=true effect=Commit("b")
+OnTestKeyDown vk=0x10 consumed=true
+OnKeyDown vk=0x10 bound=true consumed=true effect=ModeChanged { mode: Chinese, clear_composition: true }
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646790 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646797 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646802 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646807 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646812 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x20 consumed=true
+DoEditSession apply ec=3969646817 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x20 bound=true consumed=true effect=Commit("你好")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646824 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646831 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646836 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646841 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646846 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihaoo" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646851 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihaoo", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x08 consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646856 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x08 bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x20 consumed=true
+DoEditSession apply ec=3969646861 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x20 bound=true consumed=true effect=Commit("你好")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646868 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646875 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646880 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646885 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646890 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x1B consumed=true
+DoEditSession apply ec=3969646895 action=ClearAndEnd has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x1B bound=true consumed=true effect=ClearComposition
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646899 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646906 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646911 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646916 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646921 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+DoEditSession apply ec=3969646926 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646933 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646940 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646945 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646950 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646955 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnCompositionTerminated ec=3969646960
+OnSetFocus pdim_null=true context=false
+DoEditSession apply ec=3969646961 action=ClearAndEnd has_composition=true
+DoEditSession failed ec=3969646961 error=Error { code: HRESULT(0x8000FFFF), message: "Catastrophic failure" }
+RequestEditSession ok tid=55 flags=0x7 hr=0x8000FFFF
+OnSetFocus pdim_null=false context=true
+OnSetFocus pdim_null=true context=false
+OnSetFocus pdim_null=false context=true
+OnSetFocus pdim_null=true context=false
+OnSetFocus pdim_null=false context=true
+Activate start tid=55 ptim_null=false
+Activate advised tid=55 cookie=67108866 context=true
+OnSetFocus pdim_null=true context=false
+OnPushContext pic_null=false context=true
+OnSetFocus pdim_null=false context=true
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3004325891 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3004325898 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3004325903 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3004325908 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=1 page=1/2 highlighted=0
+DoEditSession apply ec=3004325913 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }], page: 1, page_count: 2, highlighted: 0 }
+OnTestKeyDown vk=0x22 consumed=true
+update_composition text="nihao" candidates=1 page=2/2 highlighted=0
+DoEditSession apply ec=3004325918 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x22 bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你号" }], page: 2, page_count: 2, highlighted: 0 }
+OnTestKeyDown vk=0x21 consumed=true
+update_composition text="nihao" candidates=1 page=1/2 highlighted=0
+DoEditSession apply ec=3004325923 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x21 bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }], page: 1, page_count: 2, highlighted: 0 }
+OnTestKeyDown vk=0x20 consumed=true
+DoEditSession apply ec=3004325928 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x20 bound=true consumed=true effect=Commit("你好")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3004325935 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3004325942 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3004325947 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3004325952 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=1 page=1/2 highlighted=0
+DoEditSession apply ec=3004325957 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }], page: 1, page_count: 2, highlighted: 0 }
+OnTestKeyDown vk=0x22 consumed=true
+update_composition text="nihao" candidates=1 page=2/2 highlighted=0
+DoEditSession apply ec=3004325962 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x22 bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你号" }], page: 2, page_count: 2, highlighted: 0 }
+OnTestKeyDown vk=0x20 consumed=true
+DoEditSession apply ec=3004325967 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x20 bound=true consumed=true effect=Commit("你号")
+
+HOST_PAGED_EXIT=0
+--- unregistered host check ---
+InstallLayoutOrTip en-US uninstall flags=0x1: ok=true
+UnregisterProfile en-US test profile: Ok(())
+
+UNREGISTER_EXIT=0
+HOST_FOCUSED foreground=true
+HOST_RUN_MODE=unregistered
+HOST_UNREGISTERED_TEXT=nihao
+HOST_UNREGISTERED_CANDIDATES=false
+HOST_DLL_LOADED=false
+HOST_DEBUG_LOG=D:\a\_temp\ferrite-debug.log
+HOST_DEBUG_LOG_CONTENT=Activate start tid=55 ptim_null=false
+Activate advised tid=55 cookie=67108866 context=true
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646595 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646602 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646607 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646612 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646617 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x20 consumed=true
+DoEditSession apply ec=3969646622 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x20 bound=true consumed=true effect=Commit("你好")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646629 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646636 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646641 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646646 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646651 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x28 consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=1
+DoEditSession apply ec=3969646656 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x28 bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 1 }
+OnTestKeyDown vk=0x20 consumed=true
+DoEditSession apply ec=3969646661 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x20 bound=true consumed=true effect=Commit("你号")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646668 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646675 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646680 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646685 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646690 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0xBE consumed=true
+DoEditSession apply ec=3969646695 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0xBE bound=true consumed=true effect=Commit("你好。")
+OnTestKeyDown vk=0xBE consumed=true
+DoEditSession apply ec=3969646703 action=InsertAtSelection has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0xBE bound=true consumed=true effect=Commit("。")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646710 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646717 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646722 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646727 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646732 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x0D consumed=true
+DoEditSession apply ec=3969646737 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x0D bound=true consumed=true effect=Commit("你好")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646744 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646751 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646756 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646761 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646766 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x32 consumed=true
+DoEditSession apply ec=3969646771 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x32 bound=true consumed=true effect=Commit("你号")
+OnTestKeyDown vk=0x10 consumed=true
+OnKeyDown vk=0x10 bound=true consumed=true effect=ModeChanged { mode: English, clear_composition: true }
+OnTestKeyDown vk=0x41 consumed=true
+DoEditSession apply ec=3969646778 action=InsertAtSelection has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=Commit("a")
+OnTestKeyDown vk=0x42 consumed=true
+DoEditSession apply ec=3969646784 action=InsertAtSelection has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x42 bound=true consumed=true effect=Commit("b")
+OnTestKeyDown vk=0x10 consumed=true
+OnKeyDown vk=0x10 bound=true consumed=true effect=ModeChanged { mode: Chinese, clear_composition: true }
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646790 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646797 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646802 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646807 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646812 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x20 consumed=true
+DoEditSession apply ec=3969646817 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x20 bound=true consumed=true effect=Commit("你好")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646824 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646831 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646836 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646841 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646846 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihaoo" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646851 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihaoo", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x08 consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646856 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x08 bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x20 consumed=true
+DoEditSession apply ec=3969646861 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x20 bound=true consumed=true effect=Commit("你好")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646868 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646875 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646880 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646885 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646890 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x1B consumed=true
+DoEditSession apply ec=3969646895 action=ClearAndEnd has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x1B bound=true consumed=true effect=ClearComposition
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646899 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646906 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646911 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646916 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646921 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+DoEditSession apply ec=3969646926 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646933 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646940 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646945 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3969646950 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=2 page=1/1 highlighted=0
+DoEditSession apply ec=3969646955 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }, CandidateItem { index: 2, text: "你号" }], page: 1, page_count: 1, highlighted: 0 }
+OnCompositionTerminated ec=3969646960
+OnSetFocus pdim_null=true context=false
+DoEditSession apply ec=3969646961 action=ClearAndEnd has_composition=true
+DoEditSession failed ec=3969646961 error=Error { code: HRESULT(0x8000FFFF), message: "Catastrophic failure" }
+RequestEditSession ok tid=55 flags=0x7 hr=0x8000FFFF
+OnSetFocus pdim_null=false context=true
+OnSetFocus pdim_null=true context=false
+OnSetFocus pdim_null=false context=true
+OnSetFocus pdim_null=true context=false
+OnSetFocus pdim_null=false context=true
+Activate start tid=55 ptim_null=false
+Activate advised tid=55 cookie=67108866 context=true
+OnSetFocus pdim_null=true context=false
+OnPushContext pic_null=false context=true
+OnSetFocus pdim_null=false context=true
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3004325891 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3004325898 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3004325903 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3004325908 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=1 page=1/2 highlighted=0
+DoEditSession apply ec=3004325913 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }], page: 1, page_count: 2, highlighted: 0 }
+OnTestKeyDown vk=0x22 consumed=true
+update_composition text="nihao" candidates=1 page=2/2 highlighted=0
+DoEditSession apply ec=3004325918 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x22 bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你号" }], page: 2, page_count: 2, highlighted: 0 }
+OnTestKeyDown vk=0x21 consumed=true
+update_composition text="nihao" candidates=1 page=1/2 highlighted=0
+DoEditSession apply ec=3004325923 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x21 bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }], page: 1, page_count: 2, highlighted: 0 }
+OnTestKeyDown vk=0x20 consumed=true
+DoEditSession apply ec=3004325928 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x20 bound=true consumed=true effect=Commit("你好")
+OnTestKeyDown vk=0x4E consumed=true
+update_composition text="n" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3004325935 action=StartComposition has_composition=false
+GetSelection -> Ok(()) fetched=1 has_range=true
+StartComposition returned composition
+composition.GetRange ok
+StartComposition ok
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4E bound=true consumed=true effect=UpdateComposition { text: "n", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x49 consumed=true
+update_composition text="ni" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3004325942 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x49 bound=true consumed=true effect=UpdateComposition { text: "ni", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x48 consumed=true
+update_composition text="nih" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3004325947 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x48 bound=true consumed=true effect=UpdateComposition { text: "nih", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x41 consumed=true
+update_composition text="niha" candidates=0 page=1/1 highlighted=0
+DoEditSession apply ec=3004325952 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x41 bound=true consumed=true effect=UpdateComposition { text: "niha", candidates: [], page: 1, page_count: 1, highlighted: 0 }
+OnTestKeyDown vk=0x4F consumed=true
+update_composition text="nihao" candidates=1 page=1/2 highlighted=0
+DoEditSession apply ec=3004325957 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x4F bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你好" }], page: 1, page_count: 2, highlighted: 0 }
+OnTestKeyDown vk=0x22 consumed=true
+update_composition text="nihao" candidates=1 page=2/2 highlighted=0
+DoEditSession apply ec=3004325962 action=UpdateComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x22 bound=true consumed=true effect=UpdateComposition { text: "nihao", candidates: [CandidateItem { index: 1, text: "你号" }], page: 2, page_count: 2, highlighted: 0 }
+OnTestKeyDown vk=0x20 consumed=true
+DoEditSession apply ec=3004325967 action=ReplaceComposition has_composition=true
+RequestEditSession ok tid=55 flags=0x7 hr=0x00000000
+OnKeyDown vk=0x20 bound=true consumed=true effect=Commit("你号")
+
+HOST_UNREGISTERED_EXIT=0
+**********************
+PowerShell transcript end
+End time: 20261231060304
+**********************

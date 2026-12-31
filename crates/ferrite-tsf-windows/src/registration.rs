@@ -3,10 +3,11 @@
 
 //! Registry and TSF profile registration for the Ferrite text service.
 
+mod preflight;
 mod registry_keys;
 
 use std::fmt;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use windows::core::{Error, IUnknown};
 use windows::Win32::Foundation::{BOOL, WIN32_ERROR};
@@ -32,6 +33,8 @@ pub use registry_keys::registered_dll_path;
 pub struct RegistrationError {
     step: &'static str,
     detail: String,
+    elevation_required: bool,
+    rolled_back: bool,
 }
 
 impl RegistrationError {
@@ -39,7 +42,31 @@ impl RegistrationError {
         Self {
             step,
             detail: detail.into(),
+            elevation_required: false,
+            rolled_back: false,
         }
+    }
+
+    fn elevation(detail: impl Into<String>) -> Self {
+        Self {
+            step: "preflight",
+            detail: detail.into(),
+            elevation_required: true,
+            rolled_back: false,
+        }
+    }
+
+    /// Whether re-running from an elevated (administrator) process should fix the failure.
+    pub fn needs_elevation(&self) -> bool {
+        self.elevation_required
+            || self.detail.contains("0x80070005")
+            || self.detail == "Win32 error 5"
+            || self.detail.contains("Win32 error 5;")
+    }
+
+    /// Whether COM class registration written earlier in the same call was rolled back.
+    pub fn rolled_back(&self) -> bool {
+        self.rolled_back
     }
 
     fn windows(step: &'static str, error: Error) -> Self {
@@ -160,20 +187,28 @@ fn with_com<T>(action: impl FnOnce() -> T) -> Result<T, RegistrationError> {
     Ok(outcome)
 }
 
+/// Validate the DLL and running elevation before registration without changing the registry.
+pub fn preflight_register(dll_path: &Path) -> Result<PathBuf, RegistrationError> {
+    let dll_path = preflight::validate_dll(dll_path)?;
+    preflight::ensure_elevated()?;
+    Ok(dll_path)
+}
+
 /// Register the COM class and the TSF language profile for `dll_path`.
 pub fn register_text_service(dll_path: &Path) -> Result<(), RegistrationError> {
-    let dll_path = std::path::absolute(dll_path)
-        .map_err(|error| RegistrationError::new("resolve DLL path", error.to_string()))?;
-    if !dll_path.is_file() {
-        return Err(RegistrationError::new(
-            "validate DLL",
-            format!("{} is not a file", dll_path.display()),
-        ));
-    }
+    let dll_path = preflight_register(dll_path)?;
     with_com(|| {
         register_com_class(&dll_path)?;
-        if let Err(error) = register_tsf_profile() {
-            let _ = unregister_com_class();
+        if let Err(mut error) = register_tsf_profile() {
+            match unregister_com_class() {
+                Ok(()) => error.rolled_back = true,
+                Err(rollback_error) => {
+                    error.detail = format!(
+                        "{}; COM class rollback failed: {rollback_error}",
+                        error.detail
+                    );
+                }
+            }
             return Err(error);
         }
         Ok(())
@@ -182,12 +217,20 @@ pub fn register_text_service(dll_path: &Path) -> Result<(), RegistrationError> {
 
 /// Remove the TSF profile and the COM class registration.
 pub fn unregister_text_service() -> Result<(), RegistrationError> {
+    preflight::ensure_elevated()?;
     with_com(|| {
         let profile_error = unregister_tsf_profile().err();
         let class_error = unregister_com_class().err();
-        match profile_error.or(class_error) {
-            Some(error) => Err(error),
-            None => Ok(()),
+        match (profile_error, class_error) {
+            (None, None) => Ok(()),
+            (Some(error), None) | (None, Some(error)) => Err(error),
+            (Some(mut profile), Some(class)) => {
+                profile.detail = format!(
+                    "{}; also failed to remove COM class: {}",
+                    profile.detail, class.detail
+                );
+                Err(profile)
+            }
         }
     })?
 }

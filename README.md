@@ -48,7 +48,7 @@ Rust 核心尽量保持平台无关，Windows TSF 层负责系统事件、文本
 
 ## 开发状态
 
-当前仓库已完成项目初始化、MVP 需求调研、`ferrite-core` 的最小 Rust 骨架与 `LearningStore` 学习数据 TSV 持久化、`ferrite-config` 的本地配置与数据目录约定，以及 `ferrite-tsf-windows` 的按键边界、生命周期 façade、基于 `ITfEditSession` 的编辑会话，和 `com` feature 下的 TSF 入口（`ITfTextInputProcessor` / `ITfThreadMgrEventSink`）、`IClassFactory`、`DllGetClassObject` / `DllCanUnloadNow` 导出、TSF profile 注册模块与 `ferrite-ime-register` 注册命令行；`ferrite-tsf-host` 会在创建时从 `data_dir()` 加载 `config.conf`（应用 `candidate_count`、`theme` 与 `shortcuts`）并把 `learning.tsv` 接入引擎、选词后落盘；候选窗口已实现平台无关布局/命中/主题模型和 Windows GDI 非激活窗口，接入编辑会话按 `ITfRange::GetTextExt` 或光标位置定位，支持 `PageUp` / `PageDown` 翻页、数字键与鼠标点击选词，并按 `theme` 配置解析浅色/深色主题。尚未发布可安装版本，也尚未在真实宿主窗口验证组合串显示与候选窗口。词库来源、安装包与真实宿主验收方案将在后续实现阶段继续推进。
+当前仓库已完成项目初始化、MVP 需求调研、`ferrite-core` 的最小 Rust 骨架与 `LearningStore` 学习数据 TSV 持久化、`ferrite-config` 的本地配置与数据目录约定，以及 `ferrite-tsf-windows` 的按键边界、生命周期 façade、基于 `ITfEditSession` 的编辑会话，和 `com` feature 下的 TSF 入口（`ITfTextInputProcessor` / `ITfThreadMgrEventSink`）、`IClassFactory`、`DllGetClassObject` / `DllCanUnloadNow` 导出、TSF profile 注册模块与 `ferrite-ime-register` 注册命令行（含 `check` 注册前预检：管理员权限、DLL 存在与 PE/DLL 标志、架构匹配；profile 注册失败时回滚 COM 类并给出提权/回滚提示，仓库提供 `scripts/register.ps1` / `scripts/unregister.ps1` 一键提权注册/反注册脚本）；`ferrite-tsf-host` 会在创建时从 `data_dir()` 加载 `config.conf`（应用 `candidate_count`、`theme` 与 `shortcuts`）并把 `learning.tsv` 接入引擎、选词后落盘；候选窗口已实现平台无关布局/命中/主题模型和 Windows GDI 非激活窗口，接入编辑会话按 `ITfRange::GetTextExt` 或光标位置定位，支持 `PageUp` / `PageDown` 翻页、数字键与鼠标点击选词，并按 `theme` 配置解析浅色/深色主题。尚未发布可安装版本，也尚未在真实宿主窗口验证组合串显示与候选窗口；注册/反注册脚本目前只验证了语法与非管理员错误分支，管理员提权后的实际注册与宿主激活尚未验证。词库来源、安装包与真实宿主验收方案将在后续实现阶段继续推进。
 
 ## 许可证
 

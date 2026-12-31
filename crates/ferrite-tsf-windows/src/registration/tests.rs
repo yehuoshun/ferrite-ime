@@ -1,5 +1,7 @@
 use super::describe_text_service;
+use super::preflight;
 use super::registry_keys::{clsid_key_path, decode_utf16_bytes, wide};
+use super::RegistrationError;
 
 #[test]
 fn clsid_registry_path_uses_single_backslash_separators() {
@@ -27,4 +29,34 @@ fn describe_mentions_registration_identifiers() {
     assert!(text.contains("8F3C2B7A"));
     assert!(text.contains("0x0804"));
     assert!(text.contains("ferrite_tsf_windows.dll"));
+}
+
+#[test]
+fn elevation_and_access_denied_errors_request_elevation() {
+    let preflight = RegistrationError::elevation("administrator privileges are required");
+    assert!(preflight.needs_elevation());
+    assert!(!preflight.rolled_back());
+
+    let access_denied = RegistrationError::new(
+        "ITfInputProcessorProfiles::Register",
+        "0x80070005: 拒绝访问。",
+    );
+    assert!(access_denied.needs_elevation());
+
+    let win32_denied = RegistrationError::new("RegCreateKeyExW", "Win32 error 5");
+    assert!(win32_denied.needs_elevation());
+
+    let unrelated = RegistrationError::new("validate DLL", "Win32 error 53");
+    assert!(!unrelated.needs_elevation());
+}
+
+#[test]
+fn validate_dll_rejects_missing_and_non_dll_files() {
+    let missing = preflight::validate_dll(std::path::Path::new("definitely-missing-ferrite.dll"))
+        .expect_err("missing DLL must fail preflight");
+    assert!(missing.to_string().contains("validate DLL"));
+
+    let executable = std::env::current_exe().expect("test executable path");
+    let not_dll = preflight::validate_dll(&executable).expect_err("an .exe is not a DLL");
+    assert!(not_dll.to_string().contains("not a DLL"));
 }

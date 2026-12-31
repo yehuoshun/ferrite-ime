@@ -10,7 +10,10 @@ use std::path::Path;
 
 use windows::core::{Error, IUnknown};
 use windows::Win32::Foundation::{BOOL, WIN32_ERROR};
-use windows::Win32::System::Com::{CoCreateInstance, CLSCTX_INPROC_SERVER};
+use windows::Win32::System::Com::{
+    CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_INPROC_SERVER,
+    COINIT_APARTMENTTHREADED,
+};
 use windows::Win32::UI::Input::KeyboardAndMouse::HKL;
 use windows::Win32::UI::TextServices::{
     CLSID_TF_InputProcessorProfiles, ITfInputProcessorProfileMgr, ITfInputProcessorProfiles,
@@ -144,6 +147,19 @@ fn unregister_tsf_profile() -> Result<(), RegistrationError> {
         .map_err(|error| RegistrationError::windows("ITfInputProcessorProfiles::Unregister", error))
 }
 
+fn with_com<T>(action: impl FnOnce() -> T) -> Result<T, RegistrationError> {
+    let init = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
+    if init.0 < 0 {
+        return Err(RegistrationError::windows(
+            "CoInitializeEx",
+            Error::from(init),
+        ));
+    }
+    let outcome = action();
+    unsafe { CoUninitialize() };
+    Ok(outcome)
+}
+
 /// Register the COM class and the TSF language profile for `dll_path`.
 pub fn register_text_service(dll_path: &Path) -> Result<(), RegistrationError> {
     let dll_path = std::path::absolute(dll_path)
@@ -154,22 +170,26 @@ pub fn register_text_service(dll_path: &Path) -> Result<(), RegistrationError> {
             format!("{} is not a file", dll_path.display()),
         ));
     }
-    register_com_class(&dll_path)?;
-    if let Err(error) = register_tsf_profile() {
-        let _ = unregister_com_class();
-        return Err(error);
-    }
-    Ok(())
+    with_com(|| {
+        register_com_class(&dll_path)?;
+        if let Err(error) = register_tsf_profile() {
+            let _ = unregister_com_class();
+            return Err(error);
+        }
+        Ok(())
+    })?
 }
 
 /// Remove the TSF profile and the COM class registration.
 pub fn unregister_text_service() -> Result<(), RegistrationError> {
-    let profile_error = unregister_tsf_profile().err();
-    let class_error = unregister_com_class().err();
-    match profile_error.or(class_error) {
-        Some(error) => Err(error),
-        None => Ok(()),
-    }
+    with_com(|| {
+        let profile_error = unregister_tsf_profile().err();
+        let class_error = unregister_com_class().err();
+        match profile_error.or(class_error) {
+            Some(error) => Err(error),
+            None => Ok(()),
+        }
+    })?
 }
 
 /// Human-readable summary of the static registration identifiers.

@@ -6,7 +6,7 @@
 
 - Rust 核心与 Windows TSF 的边界
 - 词库格式和候选排序
-- 配置、学习数据和数据目录
+- [配置、学习数据和数据目录](config-and-data.md)
 - [`ferrite-tsf` 适配边界](tsf-adapter-boundary.md)
 - [`ferrite-tsf-host` 生命周期](tsf-host-lifecycle.md)
 - [`ferrite-tsf-windows` 按键边界](tsf-windows-key-sink.md)

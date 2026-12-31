@@ -48,7 +48,7 @@ Rust 核心尽量保持平台无关，Windows TSF 层负责系统事件、文本
 
 ## 开发状态
 
-当前仓库已完成项目初始化、MVP 需求调研、`ferrite-core` 的最小 Rust 骨架，以及 `ferrite-tsf-windows` 的按键边界、生命周期 façade、基于 `ITfEditSession` 的编辑会话，和 `com` feature 下的 TSF 入口（`ITfTextInputProcessor` / `ITfThreadMgrEventSink`）、`IClassFactory`、`DllGetClassObject` / `DllCanUnloadNow` 导出、TSF profile 注册模块与 `ferrite-ime-register` 注册命令行；尚未发布可安装版本，也尚未在真实宿主窗口验证组合串显示与候选窗口。词库来源、TSF 进程模型、候选窗口实现、配置数据目录和安装包方案将在后续实现阶段进一步确定。
+当前仓库已完成项目初始化、MVP 需求调研、`ferrite-core` 的最小 Rust 骨架与 `LearningStore` 学习数据 TSV 持久化、`ferrite-config` 的本地配置与数据目录约定，以及 `ferrite-tsf-windows` 的按键边界、生命周期 façade、基于 `ITfEditSession` 的编辑会话，和 `com` feature 下的 TSF 入口（`ITfTextInputProcessor` / `ITfThreadMgrEventSink`）、`IClassFactory`、`DllGetClassObject` / `DllCanUnloadNow` 导出、TSF profile 注册模块与 `ferrite-ime-register` 注册命令行；尚未发布可安装版本，也尚未在真实宿主窗口验证组合串显示与候选窗口。TSF 宿主尚未接入配置和学习持久化，词库来源、候选窗口实现和安装包方案将在后续实现阶段进一步确定。
 
 ## 许可证
 

@@ -13,10 +13,15 @@ pub struct Engine {
 
 impl Engine {
     pub fn new(dictionary: Dictionary) -> Self {
+        Self::with_learning(dictionary, LearningStore::new())
+    }
+
+    /// Creates an engine using `learning`, for example loaded from disk.
+    pub fn with_learning(dictionary: Dictionary, learning: LearningStore) -> Self {
         Self {
             composition: Composition::new(),
             dictionary,
-            learning: LearningStore::new(),
+            learning,
             candidates: Vec::new(),
         }
     }
@@ -24,6 +29,11 @@ impl Engine {
     /// Creates an engine with the built-in dictionary used by the first demo.
     pub fn with_default_dictionary() -> Self {
         Self::new(Dictionary::with_defaults())
+    }
+
+    /// Returns the current learning store.
+    pub fn learning(&self) -> &LearningStore {
+        &self.learning
     }
 
     pub fn input(&mut self, input: char) -> &[Candidate] {
@@ -78,6 +88,7 @@ impl Engine {
 mod tests {
     use super::Engine;
     use crate::dictionary::Dictionary;
+    use crate::learning::LearningStore;
 
     #[test]
     fn selects_a_candidate_and_clears_composition() {
@@ -120,5 +131,20 @@ mod tests {
             engine.input(input);
         }
         assert_eq!(engine.candidates()[0].text(), "你号");
+    }
+
+    #[test]
+    fn engine_uses_supplied_learning_store() {
+        let mut dictionary = Dictionary::new();
+        dictionary.insert("nihao", ["你好", "你号"]);
+        let mut learning = LearningStore::new();
+        learning.record("你号");
+        let mut engine = Engine::with_learning(dictionary, learning);
+
+        for input in "nihao".chars() {
+            engine.input(input);
+        }
+        assert_eq!(engine.candidates()[0].text(), "你号");
+        assert_eq!(engine.learning().frequency("你号"), 1);
     }
 }

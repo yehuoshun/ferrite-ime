@@ -7,6 +7,11 @@ use ferrite_tsf::{AdapterEffect, CandidateItem, InputMode, KeyEvent, TsfAdapter}
 mod runtime;
 pub use runtime::{HostRuntime, RuntimeLoadError};
 
+mod candidate_window;
+pub use candidate_window::{
+    CandidateWindowLayout, CandidateWindowMetrics, CandidateWindowTheme, Rect,
+};
+
 /// Lifecycle states required before a text service can consume keys.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HostLifecycle {
@@ -28,7 +33,13 @@ pub enum HostError {
 
 /// Operations a platform text context must provide to apply adapter effects.
 pub trait TextServiceContext {
-    fn update_composition(&mut self, text: &str, candidates: &[CandidateItem]);
+    fn update_composition(
+        &mut self,
+        text: &str,
+        candidates: &[CandidateItem],
+        page: usize,
+        page_count: usize,
+    );
     fn clear_composition(&mut self);
     fn commit_text(&mut self, text: &str);
     fn mode_changed(&mut self, mode: InputMode);
@@ -205,9 +216,12 @@ fn apply_effect<C: TextServiceContext>(context: &mut C, effect: &AdapterEffect) 
     match effect {
         AdapterEffect::None => {}
         AdapterEffect::ClearComposition => context.clear_composition(),
-        AdapterEffect::UpdateComposition { text, candidates } => {
-            context.update_composition(text, candidates)
-        }
+        AdapterEffect::UpdateComposition {
+            text,
+            candidates,
+            page,
+            page_count,
+        } => context.update_composition(text, candidates, *page, *page_count),
         AdapterEffect::Commit(text) => {
             context.commit_text(text);
             context.clear_composition();

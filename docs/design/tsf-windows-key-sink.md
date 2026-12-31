@@ -8,7 +8,7 @@
 
 - `A` 到 `Z`（`0x41..=0x5A`）映射为小写 `Character` 事件。
 - `1` 到 `9`（`0x31..=0x39`）映射为 `Digit(1..=9)`。
-- `Backspace`（`0x08`）、`Escape`（`0x1B`）和 `Shift`（`0x10`）映射到同名事件。
+- `Backspace`（`0x08`）、`Escape`（`0x1B`）、`Shift`（`0x10`）、`PageUp`（`0x21`）和 `PageDown`（`0x22`）映射到同名事件。
 - 其他虚拟键返回 `UnsupportedVirtualKey`，不会修改输入状态。
 
 真实 COM sink 可以在 `OnTestKeyDown` 中调用 `on_test_key_down`，在 `OnKeyDown` 中调用 `on_key_down`，在 `OnKeyUp` 中调用 `on_key_up`。只有宿主处于 `Focused` 生命周期状态时，`OnTestKeyDown` 才会声明接管按键。
@@ -37,6 +37,10 @@
 
 `class_factory.rs` 实现 `IClassFactory`（`CreateInstance` 只接受 `TEXT_SERVICE_CLSID`、拒绝非空 outer、按 `TEXT_SERVICE_LANGID`/profile 校验，`LockServer` 原子维护对象/锁计数）并导出 `DllGetClassObject`、`DllCanUnloadNow`。`tsf_bindings.rs` 保存 CLSID、profile GUID、LangID、描述与 DLL 名等常量。`registration.rs`（含 `registry_keys.rs` 子模块）在 `HKCU\Software\Classes\CLSID\...\InprocServer32` 写入 DLL 路径与 `ThreadingModel=Apartment`，并用 `ITfInputProcessorProfiles::Register` + `ITfInputProcessorProfileMgr::RegisterProfile` 注册简体中文全拼 profile；`unregister_text_service` 反注册并提供 `registered_dll_path` 查询。命令行工具 `ferrite-ime-register` 提供 `register <dll-path>` / `unregister` / `status` / `describe`；注册与反注册前用 `CoInitializeEx(COINIT_APARTMENTTHREADED)` 初始化 COM（TSF 接口要求已初始化 COM），且 `ITfInputProcessorProfiles::Register` 写 HKLM，`register` / `unregister` 需要管理员权限。
 
+## 候选窗口
+
+候选窗口的平台无关布局/主题/命中模型在 `ferrite-tsf-host::candidate_window`，Windows GDI 非激活窗口在 `ferrite-tsf-windows::candidate_window`，由 `WindowPresenter` 接到 `TsfEditSessionContext` 的编辑会话。候选页位置优先取自 `ITfRange::GetTextExt` 的屏幕矩形，失败回退光标位置；鼠标点击命中候选后转成数字键事件复用按键链路选词。详见[候选窗口](candidate-window.md)。
+
 ## 验证状态
 
-已用 `cargo +stable-x86_64-pc-windows-gnu test --workspace --features ferrite-tsf-windows/com --target x86_64-pc-windows-gnu` 验证 GNU 工具链下全量单测通过（36 个），并构建 `ferrite_tsf_windows.dll` 检查导出；`cargo +stable-x86_64-pc-windows-msvc fmt --all` 保持格式一致。注意 `ITfKeystrokeMgr::AdviseKeyEventSink` 只接受 TSF 分配给文本服务的 client id，测试进程用 `ITfThreadMgr::Activate()` 得到的普通客户端 id 会被 Windows 以 `E_INVALIDARG` 拒绝，因此激活失败的路径已覆盖回滚，成功路径要在真实 TSF 宿主（已注册的 DLL）中验证。尚未在真实宿主窗口验证组合串显示、候选窗口定位与提交，也尚未提供 DLL 签名与安装包流程。
+已用 `cargo +stable-x86_64-pc-windows-gnu test --workspace --features ferrite-tsf-windows/com --target x86_64-pc-windows-gnu` 验证 GNU 工具链下全量单测通过（69 个），并构建 `ferrite_tsf_windows.dll` 检查导出；`cargo +stable-x86_64-pc-windows-msvc fmt --all` 保持格式一致。注意 `ITfKeystrokeMgr::AdviseKeyEventSink` 只接受 TSF 分配给文本服务的 client id，测试进程用 `ITfThreadMgr::Activate()` 得到的普通客户端 id 会被 Windows 以 `E_INVALIDARG` 拒绝，因此激活失败的路径已覆盖回滚，成功路径要在真实 TSF 宿主（已注册的 DLL）中验证。尚未在真实宿主窗口验证组合串显示、候选窗口定位与提交，也尚未提供 DLL 签名与安装包流程。

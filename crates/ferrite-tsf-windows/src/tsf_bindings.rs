@@ -10,7 +10,7 @@
 use std::ffi::c_void;
 
 use windows::core::{IUnknown, IUnknown_Vtbl, GUID};
-use windows::Win32::Foundation::BOOL;
+use windows::Win32::Foundation::{BOOL, LPARAM, WPARAM};
 
 /// CLSID under which the Ferrite text service is registered.
 pub const TEXT_SERVICE_CLSID: GUID = GUID::from_u128(0x8f3c2b7a_4d56_4e2f_9a1b_6c7d8e9f0a1b);
@@ -57,6 +57,55 @@ pub unsafe trait IClassFactory: IUnknown {
     ) -> windows::core::Result<()>;
 
     unsafe fn LockServer(&self, flock: BOOL) -> windows::core::Result<()>;
+}
+
+/// Local declaration of the TSF `ITfKeyEventSink` vtable.
+///
+/// `windows` imports Win32 interfaces without `_Impl` traits, so this local
+/// interface mirrors the original vtable (same IID and method layout) to let
+/// `#[implement]` build the COM object.
+#[windows::core::interface("aa80e7f5-2021-11d2-93e0-0060b067b86e")]
+pub unsafe trait ITfKeyEventSink: IUnknown {
+    unsafe fn OnSetFocus(&self, fforeground: BOOL) -> windows::core::Result<()>;
+
+    unsafe fn OnTestKeyDown(
+        &self,
+        pic: *mut c_void,
+        wparam: WPARAM,
+        lparam: LPARAM,
+        eaten: *mut BOOL,
+    ) -> windows::core::Result<()>;
+
+    unsafe fn OnTestKeyUp(
+        &self,
+        pic: *mut c_void,
+        wparam: WPARAM,
+        lparam: LPARAM,
+        eaten: *mut BOOL,
+    ) -> windows::core::Result<()>;
+
+    unsafe fn OnKeyDown(
+        &self,
+        pic: *mut c_void,
+        wparam: WPARAM,
+        lparam: LPARAM,
+        eaten: *mut BOOL,
+    ) -> windows::core::Result<()>;
+
+    unsafe fn OnKeyUp(
+        &self,
+        pic: *mut c_void,
+        wparam: WPARAM,
+        lparam: LPARAM,
+        eaten: *mut BOOL,
+    ) -> windows::core::Result<()>;
+
+    unsafe fn OnPreservedKey(
+        &self,
+        pic: *mut c_void,
+        rguid: *const GUID,
+        eaten: *mut BOOL,
+    ) -> windows::core::Result<()>;
 }
 
 /// Format a GUID as a registry key name, including braces.

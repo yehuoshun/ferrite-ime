@@ -11,7 +11,7 @@ use super::TextEditSession_Impl;
 /// `#[implement]` build the COM object; `request_edit` casts it to the
 /// imported `ITfEditSession` wrapper before calling `RequestEditSession`.
 #[windows::core::interface("aa80e803-2021-11d2-93e0-0060b067b86e")]
-pub(super) unsafe trait ITfEditSession: IUnknown {
+pub unsafe trait ITfEditSession: IUnknown {
     unsafe fn DoEditSession(&self, ec: u32) -> windows::core::Result<()>;
 }
 

@@ -1,4 +1,4 @@
-use ferrite_core::{Candidate, Engine};
+use ferrite_core::Engine;
 
 /// Input mode exposed by the platform adapter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -24,9 +24,15 @@ pub enum KeyEvent {
     Backspace,
     Escape,
     Shift,
+    PageUp,
+    PageDown,
 }
 
 /// A candidate copied out of the core for a platform-owned UI snapshot.
+///
+/// `index` is the selection digit shown in the candidate window and is
+/// page-local (`1..=candidate_limit`); the core index is recovered by adding
+/// the page offset inside [`TsfAdapter`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CandidateItem {
     pub index: usize,
@@ -41,6 +47,10 @@ pub enum AdapterEffect {
     UpdateComposition {
         text: String,
         candidates: Vec<CandidateItem>,
+        /// 1-based current candidate page; always at least 1.
+        page: usize,
+        /// Total candidate pages; at least 1 while composing.
+        page_count: usize,
     },
     Commit(String),
     ModeChanged {
@@ -56,6 +66,7 @@ pub struct TsfAdapter {
     mode: InputMode,
     candidate_limit: usize,
     selection_count: u64,
+    page: usize,
 }
 
 impl TsfAdapter {
@@ -63,8 +74,9 @@ impl TsfAdapter {
         Self {
             engine,
             mode: InputMode::Chinese,
-            candidate_limit,
+            candidate_limit: candidate_limit.max(1),
             selection_count: 0,
+            page: 0,
         }
     }
 
@@ -94,6 +106,7 @@ impl TsfAdapter {
         match event {
             KeyEvent::Shift => {
                 self.mode = self.mode.toggled();
+                self.page = 0;
                 self.engine.clear();
                 AdapterEffect::ModeChanged {
                     mode: self.mode,
@@ -101,48 +114,104 @@ impl TsfAdapter {
                 }
             }
             KeyEvent::Escape => {
+                self.reset_page();
                 self.engine.clear();
                 AdapterEffect::ClearComposition
             }
-            KeyEvent::Backspace => self.update_after_input(|engine| {
-                engine.backspace();
-            }),
+            KeyEvent::Backspace => {
+                self.reset_page();
+                self.update_after_input(|engine| {
+                    engine.backspace();
+                })
+            }
             KeyEvent::Character(character) if self.mode == InputMode::English => {
+                self.reset_page();
                 AdapterEffect::Commit(character.to_string())
             }
-            KeyEvent::Character(character) => self.update_after_input(|engine| {
-                engine.input(character);
-            }),
+            KeyEvent::Character(character) => {
+                self.reset_page();
+                self.update_after_input(|engine| {
+                    engine.input(character);
+                })
+            }
             KeyEvent::Digit(digit) if self.mode == InputMode::Chinese => {
                 self.select_candidate(digit)
             }
-            KeyEvent::Digit(digit) => char::from_digit(u32::from(digit), 10)
-                .map_or(AdapterEffect::None, |character| {
+            KeyEvent::Digit(digit) => {
+                self.reset_page();
+                char::from_digit(u32::from(digit), 10).map_or(AdapterEffect::None, |character| {
                     AdapterEffect::Commit(character.to_string())
-                }),
+                })
+            }
+            KeyEvent::PageUp => self.page_by(-1),
+            KeyEvent::PageDown => self.page_by(1),
         }
+    }
+
+    fn reset_page(&mut self) {
+        self.page = 0;
     }
 
     fn update_after_input(&mut self, update: impl FnOnce(&mut Engine)) -> AdapterEffect {
         update(&mut self.engine);
-        if self.engine.composition().is_empty() {
-            AdapterEffect::ClearComposition
-        } else {
-            AdapterEffect::UpdateComposition {
-                text: self.engine.composition().to_owned(),
-                candidates: snapshot_candidates(self.engine.candidates(), self.candidate_limit),
-            }
+        self.composition_effect()
+    }
+
+    fn composition_effect(&self) -> AdapterEffect {
+        let text = self.engine.composition();
+        if text.is_empty() {
+            return AdapterEffect::ClearComposition;
         }
+        let candidates = self.engine.candidates();
+        let page_count = candidates.len().max(1).div_ceil(self.candidate_limit);
+        let page = self.page.min(page_count - 1);
+        let start = page * self.candidate_limit;
+        let items = candidates
+            .iter()
+            .skip(start)
+            .take(self.candidate_limit)
+            .enumerate()
+            .map(|(offset, candidate)| CandidateItem {
+                index: offset + 1,
+                text: candidate.text().to_owned(),
+            })
+            .collect();
+        AdapterEffect::UpdateComposition {
+            text: text.to_owned(),
+            candidates: items,
+            page: page + 1,
+            page_count,
+        }
+    }
+
+    fn page_by(&mut self, delta: isize) -> AdapterEffect {
+        if self.engine.composition().is_empty() {
+            return AdapterEffect::None;
+        }
+        let page_count = self
+            .engine
+            .candidates()
+            .len()
+            .max(1)
+            .div_ceil(self.candidate_limit);
+        let current = self.page.min(page_count - 1);
+        self.page = if delta < 0 {
+            current.saturating_sub(1)
+        } else {
+            (current + 1).min(page_count - 1)
+        };
+        self.composition_effect()
     }
 
     fn select_candidate(&mut self, digit: u8) -> AdapterEffect {
         if !(1..=9).contains(&digit) {
             return AdapterEffect::None;
         }
-        let index = usize::from(digit - 1);
-        if index >= self.candidate_limit {
+        let offset_in_page = usize::from(digit - 1);
+        if offset_in_page >= self.candidate_limit {
             return AdapterEffect::None;
         }
+        let index = self.page * self.candidate_limit + offset_in_page;
         match self
             .engine
             .select(index)
@@ -151,127 +220,12 @@ impl TsfAdapter {
             AdapterEffect::None => AdapterEffect::None,
             commit => {
                 self.selection_count = self.selection_count.saturating_add(1);
+                self.page = 0;
                 commit
             }
         }
     }
 }
 
-fn snapshot_candidates(candidates: &[Candidate], limit: usize) -> Vec<CandidateItem> {
-    candidates
-        .iter()
-        .take(limit)
-        .enumerate()
-        .map(|(index, candidate)| CandidateItem {
-            index: index + 1,
-            text: candidate.text().to_owned(),
-        })
-        .collect()
-}
-
 #[cfg(test)]
-mod tests {
-    use super::{AdapterEffect, InputMode, KeyEvent, TsfAdapter};
-
-    #[test]
-    fn chinese_keys_update_composition_and_candidates() {
-        let mut adapter = TsfAdapter::with_default_engine(5);
-        assert_eq!(
-            adapter.handle_key(KeyEvent::Character('n')),
-            AdapterEffect::UpdateComposition {
-                text: "n".to_owned(),
-                candidates: vec![],
-            }
-        );
-        for character in "ihao".chars() {
-            adapter.handle_key(KeyEvent::Character(character));
-        }
-        assert_eq!(adapter.composition(), "nihao");
-        assert_eq!(
-            adapter.handle_key(KeyEvent::Digit(1)),
-            AdapterEffect::Commit("你好".to_owned())
-        );
-        assert!(adapter.composition().is_empty());
-    }
-
-    #[test]
-    fn selection_count_and_learning_track_only_committed_selections() {
-        let mut adapter = TsfAdapter::with_default_engine(5);
-        assert_eq!(adapter.selection_count(), 0);
-        adapter.handle_key(KeyEvent::Digit(1));
-        assert_eq!(adapter.selection_count(), 0);
-        for character in "nihao".chars() {
-            adapter.handle_key(KeyEvent::Character(character));
-        }
-        adapter.handle_key(KeyEvent::Digit(9));
-        assert_eq!(adapter.selection_count(), 0);
-        adapter.handle_key(KeyEvent::Digit(1));
-        assert_eq!(adapter.selection_count(), 1);
-        assert_eq!(adapter.learning().frequency("你好"), 1);
-    }
-
-    #[test]
-    fn shift_toggles_mode_and_english_characters_commit_directly() {
-        let mut adapter = TsfAdapter::with_default_engine(5);
-        assert_eq!(
-            adapter.handle_key(KeyEvent::Shift),
-            AdapterEffect::ModeChanged {
-                mode: InputMode::English,
-                clear_composition: true,
-            }
-        );
-        assert_eq!(
-            adapter.handle_key(KeyEvent::Character('A')),
-            AdapterEffect::Commit("A".to_owned())
-        );
-        assert_eq!(adapter.mode(), InputMode::English);
-    }
-
-    #[test]
-    fn shift_clears_an_active_composition_before_switching_modes() {
-        let mut adapter = TsfAdapter::with_default_engine(5);
-        for character in "ni".chars() {
-            adapter.handle_key(KeyEvent::Character(character));
-        }
-
-        assert_eq!(
-            adapter.handle_key(KeyEvent::Shift),
-            AdapterEffect::ModeChanged {
-                mode: InputMode::English,
-                clear_composition: true,
-            }
-        );
-        assert!(adapter.composition().is_empty());
-    }
-
-    #[test]
-    fn escape_clears_composition_and_backspace_refreshes_candidates() {
-        let mut adapter = TsfAdapter::with_default_engine(5);
-        for character in "ni".chars() {
-            adapter.handle_key(KeyEvent::Character(character));
-        }
-        assert_eq!(adapter.composition(), "ni");
-        assert!(matches!(
-            adapter.handle_key(KeyEvent::Backspace),
-            AdapterEffect::UpdateComposition { text, .. } if text == "n"
-        ));
-        assert_eq!(
-            adapter.handle_key(KeyEvent::Escape),
-            AdapterEffect::ClearComposition
-        );
-        assert!(adapter.composition().is_empty());
-    }
-
-    #[test]
-    fn candidate_limit_controls_numeric_selection() {
-        let mut adapter = TsfAdapter::with_default_engine(1);
-        for character in "nihao".chars() {
-            adapter.handle_key(KeyEvent::Character(character));
-        }
-        assert_eq!(adapter.handle_key(KeyEvent::Digit(2)), AdapterEffect::None);
-        assert_eq!(
-            adapter.handle_key(KeyEvent::Digit(1)),
-            AdapterEffect::Commit("你好".to_owned())
-        );
-    }
-}
+mod tests;

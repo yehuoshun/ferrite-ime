@@ -7,63 +7,26 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use windows::core::{Error, Interface};
+use windows::core::Interface;
 use windows::Win32::UI::TextServices::{
-    ITfComposition, ITfCompositionSink, ITfContext, ITfContextComposition, ITfRange,
-    TF_CONTEXT_EDIT_CONTEXT_FLAGS, TF_DEFAULT_SELECTION, TF_ES_READWRITE, TF_ES_SYNC,
-    TF_E_DISCONNECTED, TF_SELECTION,
+    ITfComposition, ITfContext, TF_CONTEXT_EDIT_CONTEXT_FLAGS, TF_ES_READWRITE, TF_ES_SYNC,
+    TF_E_DISCONNECTED,
 };
 
+use ferrite_config::Theme;
 use ferrite_tsf::{CandidateItem, InputMode};
 use ferrite_tsf_host::TextServiceContext;
 
-mod bindings;
-use bindings::ITfEditSession;
+use crate::candidate_window::{ClickHandler, WindowPresenter};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-enum EditOperation {
-    UpdateComposition { text: Vec<u16> },
-    Commit { text: Vec<u16> },
-    ClearComposition,
-}
+mod session;
+#[cfg(test)]
+mod tests;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum EditAction {
-    None,
-    StartComposition,
-    UpdateComposition,
-    ReplaceComposition,
-    InsertAtSelection,
-    ClearAndEnd,
-}
+#[cfg(test)]
+use session::{plan_action, EditAction};
+use session::{to_utf16, EditOperation, ITfEditSession, TextEditSession};
 
-fn plan_action(operation: &EditOperation, has_composition: bool) -> EditAction {
-    match (operation, has_composition) {
-        (EditOperation::UpdateComposition { .. }, true) => EditAction::UpdateComposition,
-        (EditOperation::UpdateComposition { .. }, false) => EditAction::StartComposition,
-        (EditOperation::Commit { .. }, true) => EditAction::ReplaceComposition,
-        (EditOperation::Commit { .. }, false) => EditAction::InsertAtSelection,
-        (EditOperation::ClearComposition, true) => EditAction::ClearAndEnd,
-        (EditOperation::ClearComposition, false) => EditAction::None,
-    }
-}
-
-fn operation_text(operation: &EditOperation) -> &[u16] {
-    match operation {
-        EditOperation::UpdateComposition { text } | EditOperation::Commit { text } => text,
-        EditOperation::ClearComposition => &[],
-    }
-}
-
-fn to_utf16(text: &str) -> Vec<u16> {
-    text.encode_utf16().collect()
-}
-
-fn disconnected() -> Error {
-    Error::from_hresult(TF_E_DISCONNECTED)
-}
-
-#[derive(Default)]
 struct Inner {
     thread_id: u32,
     context: Option<ITfContext>,
@@ -71,6 +34,9 @@ struct Inner {
     candidates: Vec<CandidateItem>,
     mode: Option<InputMode>,
     last_error: Option<i32>,
+    page: usize,
+    page_count: usize,
+    window: WindowPresenter,
 }
 
 impl Inner {
@@ -82,14 +48,49 @@ impl Inner {
 }
 
 /// TSF text context that mutates the focused `ITfContext` via edit sessions.
-#[derive(Clone, Default)]
+#[derive(Clone)]
 pub struct TsfEditSessionContext {
     inner: Rc<RefCell<Inner>>,
+    click_handler: ClickHandler,
+}
+
+impl Default for TsfEditSessionContext {
+    fn default() -> Self {
+        let click_handler: ClickHandler = Rc::new(RefCell::new(None));
+        let window = WindowPresenter::new(Theme::default(), Rc::clone(&click_handler));
+        let inner = Inner {
+            thread_id: 0,
+            context: None,
+            composition: None,
+            candidates: Vec::new(),
+            mode: None,
+            last_error: None,
+            page: 0,
+            page_count: 0,
+            window,
+        };
+        Self {
+            inner: Rc::new(RefCell::new(inner)),
+            click_handler,
+        }
+    }
 }
 
 impl TsfEditSessionContext {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    pub fn with_theme(theme: Theme) -> Self {
+        let context = Self::default();
+        context.inner.borrow_mut().window =
+            WindowPresenter::new(theme, Rc::clone(&context.click_handler));
+        context
+    }
+
+    /// Shared slot through which the candidate window reports a clicked digit.
+    pub fn click_handler(&self) -> ClickHandler {
+        Rc::clone(&self.click_handler)
     }
 
     pub fn set_thread_id(&mut self, thread_id: u32) {
@@ -116,6 +117,9 @@ impl TsfEditSessionContext {
         state.context = Some(context);
         state.composition = None;
         state.candidates.clear();
+        state.page = 0;
+        state.page_count = 0;
+        state.window.hide();
     }
 
     pub fn detach_context(&mut self) {
@@ -123,6 +127,9 @@ impl TsfEditSessionContext {
         state.context = None;
         state.composition = None;
         state.candidates.clear();
+        state.page = 0;
+        state.page_count = 0;
+        state.window.hide();
     }
 
     pub fn has_context(&self) -> bool {
@@ -135,6 +142,11 @@ impl TsfEditSessionContext {
 
     pub fn candidates(&self) -> Vec<CandidateItem> {
         self.inner.borrow().candidates.clone()
+    }
+
+    pub fn candidate_page(&self) -> (usize, usize) {
+        let state = self.inner.borrow();
+        (state.page, state.page_count)
     }
 
     pub fn mode(&self) -> Option<InputMode> {
@@ -174,11 +186,19 @@ impl TsfEditSessionContext {
 }
 
 impl TextServiceContext for TsfEditSessionContext {
-    fn update_composition(&mut self, text: &str, candidates: &[CandidateItem]) {
+    fn update_composition(
+        &mut self,
+        text: &str,
+        candidates: &[CandidateItem],
+        page: usize,
+        page_count: usize,
+    ) {
         {
             let mut state = self.inner.borrow_mut();
             state.candidates.clear();
             state.candidates.extend_from_slice(candidates);
+            state.page = page;
+            state.page_count = page_count;
         }
         self.request_edit(EditOperation::UpdateComposition {
             text: to_utf16(text),
@@ -189,6 +209,9 @@ impl TextServiceContext for TsfEditSessionContext {
         let has_composition = {
             let mut state = self.inner.borrow_mut();
             state.candidates.clear();
+            state.page = 0;
+            state.page_count = 0;
+            state.window.hide();
             state.composition.is_some()
         };
         if has_composition {
@@ -206,90 +229,3 @@ impl TextServiceContext for TsfEditSessionContext {
         self.inner.borrow_mut().mode = Some(mode);
     }
 }
-
-#[windows::core::implement(ITfEditSession)]
-struct TextEditSession {
-    inner: Rc<RefCell<Inner>>,
-    operation: EditOperation,
-}
-
-impl TextEditSession {
-    fn new(inner: Rc<RefCell<Inner>>, operation: EditOperation) -> Self {
-        Self { inner, operation }
-    }
-
-    fn apply(&self, ec: u32) -> windows::core::Result<()> {
-        let (context, composition) = {
-            let state = self.inner.borrow();
-            (state.context.clone(), state.composition.clone())
-        };
-        let context = context.ok_or_else(disconnected)?;
-        let action = plan_action(&self.operation, composition.is_some());
-        // SAFETY: `ec` comes from TSF inside `DoEditSession`; handles belong to `context`.
-        unsafe {
-            match action {
-                EditAction::None => {}
-                EditAction::StartComposition => {
-                    let range = current_selection_range(&context, ec)?;
-                    let context_composition: ITfContextComposition = context.cast()?;
-                    let composition = context_composition.StartComposition(
-                        ec,
-                        &range,
-                        None::<&ITfCompositionSink>,
-                    )?;
-                    let composition_range = composition.GetRange()?;
-                    if let Err(error) =
-                        composition_range.SetText(ec, 0, operation_text(&self.operation))
-                    {
-                        let _ = composition.EndComposition(ec);
-                        return Err(error);
-                    }
-                    self.inner.borrow_mut().composition = Some(composition);
-                }
-                EditAction::UpdateComposition => {
-                    let composition = composition.ok_or_else(disconnected)?;
-                    let range = composition.GetRange()?;
-                    range.SetText(ec, 0, operation_text(&self.operation))?;
-                }
-                EditAction::ReplaceComposition => {
-                    let composition = composition.ok_or_else(disconnected)?;
-                    let range = composition.GetRange()?;
-                    range.SetText(ec, 0, operation_text(&self.operation))?;
-                    composition.EndComposition(ec)?;
-                    self.inner.borrow_mut().composition = None;
-                }
-                EditAction::InsertAtSelection => {
-                    let range = current_selection_range(&context, ec)?;
-                    range.SetText(ec, 0, operation_text(&self.operation))?;
-                }
-                EditAction::ClearAndEnd => {
-                    let composition = composition.ok_or_else(disconnected)?;
-                    let range = composition.GetRange()?;
-                    range.SetText(ec, 0, &[])?;
-                    composition.EndComposition(ec)?;
-                    self.inner.borrow_mut().composition = None;
-                }
-            }
-        }
-        Ok(())
-    }
-}
-
-fn current_selection_range(context: &ITfContext, ec: u32) -> windows::core::Result<ITfRange> {
-    let mut selection = TF_SELECTION::default();
-    let mut fetched = 0u32;
-    // SAFETY: `ec` is the active edit cookie from `DoEditSession`.
-    unsafe {
-        context.GetSelection(
-            ec,
-            TF_DEFAULT_SELECTION,
-            std::slice::from_mut(&mut selection),
-            &mut fetched,
-        )?
-    };
-    let range = std::mem::ManuallyDrop::into_inner(selection.range);
-    range.ok_or_else(disconnected)
-}
-
-#[cfg(test)]
-mod tests;

@@ -5,62 +5,14 @@ use std::cell::{Ref, RefCell, RefMut};
 use std::ffi::c_void;
 use std::rc::Rc;
 
-use windows::core::{IUnknown, IUnknown_Vtbl, Interface};
+use windows::core::Interface;
 use windows::Win32::Foundation::{BOOL, E_FAIL, E_INVALIDARG, LPARAM, WPARAM};
 use windows::Win32::UI::TextServices::ITfContext;
 
 use crate::edit_session::TsfEditSessionContext;
-use crate::{WindowsKeySink, WindowsSinkError};
+use crate::tsf_bindings::{ITfKeyEventSink, ITfKeyEventSink_Impl};
+use crate::{virtual_key, WindowsKeySink, WindowsSinkError};
 use ferrite_tsf_host::HostRuntime;
-
-/// Local declaration of the TSF `ITfKeyEventSink` vtable.
-///
-/// `windows` imports Win32 interfaces without `_Impl` traits, so this local
-/// interface mirrors the original vtable (same IID and method layout) to let
-/// `#[implement]` build the COM object.
-#[windows::core::interface("aa80e7f5-2021-11d2-93e0-0060b067b86e")]
-unsafe trait ITfKeyEventSink: IUnknown {
-    unsafe fn OnSetFocus(&self, fforeground: BOOL) -> windows::core::Result<()>;
-
-    unsafe fn OnTestKeyDown(
-        &self,
-        pic: *mut c_void,
-        wparam: WPARAM,
-        lparam: LPARAM,
-        eaten: *mut BOOL,
-    ) -> windows::core::Result<()>;
-
-    unsafe fn OnTestKeyUp(
-        &self,
-        pic: *mut c_void,
-        wparam: WPARAM,
-        lparam: LPARAM,
-        eaten: *mut BOOL,
-    ) -> windows::core::Result<()>;
-
-    unsafe fn OnKeyDown(
-        &self,
-        pic: *mut c_void,
-        wparam: WPARAM,
-        lparam: LPARAM,
-        eaten: *mut BOOL,
-    ) -> windows::core::Result<()>;
-
-    unsafe fn OnKeyUp(
-        &self,
-        pic: *mut c_void,
-        wparam: WPARAM,
-        lparam: LPARAM,
-        eaten: *mut BOOL,
-    ) -> windows::core::Result<()>;
-
-    unsafe fn OnPreservedKey(
-        &self,
-        pic: *mut c_void,
-        rguid: *const windows::core::GUID,
-        eaten: *mut BOOL,
-    ) -> windows::core::Result<()>;
-}
 
 /// A COM `ITfKeyEventSink` backed by the safe Windows key-sink façade and the
 /// TSF edit-session context.
@@ -75,22 +27,39 @@ pub struct ComTsfBridge {
 
 impl ComTsfBridge {
     pub fn new(candidate_limit: usize) -> Self {
-        Self {
-            key_sink: Rc::new(RefCell::new(WindowsKeySink::new(
-                TsfEditSessionContext::new(),
-                candidate_limit,
-            ))),
-        }
+        Self::from_sink(WindowsKeySink::new(
+            TsfEditSessionContext::new(),
+            candidate_limit,
+        ))
     }
 
     /// 使用从数据目录加载的配置与学习数据构建 COM key sink。
     pub fn with_runtime(runtime: &HostRuntime) -> Self {
-        Self {
-            key_sink: Rc::new(RefCell::new(WindowsKeySink::with_runtime(
-                TsfEditSessionContext::new(),
-                runtime,
-            ))),
-        }
+        Self::from_sink(WindowsKeySink::with_runtime(
+            TsfEditSessionContext::with_theme(runtime.config().theme),
+            runtime,
+        ))
+    }
+
+    fn from_sink(sink: WindowsKeySink<TsfEditSessionContext>) -> Self {
+        let bridge = Self {
+            key_sink: Rc::new(RefCell::new(sink)),
+        };
+        bridge.install_click_handler();
+        bridge
+    }
+
+    /// 候选窗被点击时，把按下的数字键送回同一份 key sink，走统一的选词路径。
+    fn install_click_handler(&self) {
+        let handler = self.key_sink.borrow().host().context().click_handler();
+        let weak = Rc::downgrade(&self.key_sink);
+        *handler.borrow_mut() = Some(Box::new(move |digit: u8| {
+            if let Some(sink) = weak.upgrade() {
+                if let Ok(mut sink) = sink.try_borrow_mut() {
+                    let _ = sink.on_key_down(virtual_key::DIGIT_0 + u16::from(digit));
+                }
+            }
+        }));
     }
 
     /// Build a COM ITfKeyEventSink over the same sink state so a TSF text
@@ -278,5 +247,30 @@ mod tests {
         let eaten = unsafe { sink.OnKeyUp(None, WPARAM(0x70), LPARAM(0)) }
             .expect("unknown key-up is accepted without failing");
         assert!(!eaten.as_bool());
+    }
+
+    #[test]
+    fn click_handler_selects_candidate_through_the_key_sink() {
+        let bridge = ComTsfBridge::new(5);
+        {
+            let mut sink = bridge.key_sink_mut();
+            sink.activate().expect("sink activates");
+            sink.focus().expect("sink focuses");
+            for key in [0x4e, 0x49, 0x48, 0x41, 0x4f] {
+                sink.on_key_down(key).expect("letter is supported");
+            }
+        }
+        let handler = {
+            let sink = bridge.key_sink();
+            let context = sink.host().context();
+            assert_eq!(context.candidates().len(), 2);
+            context.click_handler()
+        };
+        let mut slot = handler.borrow_mut();
+        (slot.as_mut().expect("click handler is installed"))(1);
+        drop(slot);
+        let sink = bridge.key_sink();
+        assert!(sink.host().context().candidates().is_empty());
+        assert_eq!(sink.host().context().candidate_page(), (0, 0));
     }
 }

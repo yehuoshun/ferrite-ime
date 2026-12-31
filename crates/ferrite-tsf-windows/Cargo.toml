@@ -19,16 +19,15 @@ default = []
 com = ["dep:windows", "dep:windows-core"]
 
 [dependencies]
+ferrite-config = { path = "../ferrite-config" }
 ferrite-tsf = { path = "../ferrite-tsf" }
 ferrite-tsf-host = { path = "../ferrite-tsf-host" }
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.58", optional = true, features = ["Win32_UI_TextServices",
-    "Win32_System_Com", "Win32_System_Registry", "Win32_Security", "Win32_UI_Input_KeyboardAndMouse"] }
+    "Win32_System_Com", "Win32_System_Registry", "Win32_Security", "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging", "Win32_System_LibraryLoader"] }
 windows-core = { version = "0.58", optional = true }
-
-[dev-dependencies]
-ferrite-config = { path = "../ferrite-config" }
 
 # This crate spans a narrow COM boundary, so it mirrors the workspace lints
 # with `deny` instead of `forbid`; the COM modules allow the lint individually.

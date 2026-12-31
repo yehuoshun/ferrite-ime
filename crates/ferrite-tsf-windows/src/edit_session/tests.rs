@@ -35,8 +35,9 @@ fn context_without_tsf_context_records_errors_without_panicking() {
         text: "你好".to_owned(),
     }];
 
-    context.update_composition("ni", &candidates);
+    context.update_composition("ni", &candidates, 1, 2);
     assert_eq!(context.candidates(), candidates);
+    assert_eq!(context.candidate_page(), (1, 2));
     assert_eq!(context.last_error(), Some(TF_E_DISCONNECTED.0));
     assert!(!context.is_composing());
 
@@ -45,6 +46,7 @@ fn context_without_tsf_context_records_errors_without_panicking() {
 
     context.clear_composition();
     assert!(context.candidates().is_empty());
+    assert_eq!(context.candidate_page(), (0, 0));
 
     context.mode_changed(InputMode::English);
     assert_eq!(context.mode(), Some(InputMode::English));

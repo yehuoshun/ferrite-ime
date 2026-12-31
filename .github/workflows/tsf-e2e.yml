@@ -53,7 +53,7 @@ jobs:
               [Win32Key]::SetForegroundWindow($p.MainWindowHandle) | Out-Null
               Start-Sleep -Milliseconds 800
               foreach ($ch in 'nihao'.ToCharArray()) {
-                $vk = [byte][char]($ch.ToUpper())
+                $vk = [byte][char]::ToUpperInvariant($ch)
                 [Win32Key]::keybd_event($vk, 0, 0, [UIntPtr]::Zero)
                 [Win32Key]::keybd_event($vk, 0, 2, [UIntPtr]::Zero)
                 Start-Sleep -Milliseconds 150

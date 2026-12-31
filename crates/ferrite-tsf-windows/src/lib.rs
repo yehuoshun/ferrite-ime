@@ -1,16 +1,22 @@
 use ferrite_tsf::KeyEvent;
 use ferrite_tsf_host::{DispatchResult, HostError, TextServiceContext, TsfHost};
 
-#[cfg(all(windows, target_env = "msvc", feature = "com"))]
+#[cfg(all(windows, feature = "com"))]
 mod com;
 
-#[cfg(all(windows, target_env = "msvc", feature = "com"))]
+#[cfg(all(windows, feature = "com"))]
+mod edit_session;
+
+#[cfg(all(windows, feature = "com"))]
 mod text_service;
 
-#[cfg(all(windows, target_env = "msvc", feature = "com"))]
+#[cfg(all(windows, feature = "com"))]
 pub use com::ComTsfBridge;
 
-#[cfg(all(windows, target_env = "msvc", feature = "com"))]
+#[cfg(all(windows, feature = "com"))]
+pub use edit_session::TsfEditSessionContext;
+
+#[cfg(all(windows, feature = "com"))]
 pub use text_service::{WindowsTsfServiceState, WindowsTsfTextService};
 
 /// Windows virtual-key codes consumed by the first TSF key sink.

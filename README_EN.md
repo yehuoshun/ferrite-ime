@@ -48,7 +48,7 @@ The Rust core will remain as platform-independent as practical. The Windows TSF 
 
 ## Development status
 
-The repository has completed project initialization, MVP requirements discovery, and a minimal Rust skeleton for `ferrite-core`. No installable release is available yet. The dictionary source, TSF process model, candidate-window implementation, configuration data directory, and installer approach will be finalized during the next implementation stages.
+The repository has completed project initialization, MVP requirements discovery, a minimal Rust skeleton for `ferrite-core`, and the `ferrite-tsf-windows` key boundary, lifecycle façade, and `ITfEditSession`-based edit session. No installable release is available yet. The dictionary source, TSF process model, candidate-window implementation, configuration data directory, and installer approach will be finalized during the next implementation stages.
 
 ## License
 

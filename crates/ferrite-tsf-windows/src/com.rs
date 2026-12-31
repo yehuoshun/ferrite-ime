@@ -1,120 +1,214 @@
 #![cfg(all(windows, feature = "com"))]
+#![allow(unsafe_code, non_snake_case)]
 
 use std::cell::{Ref, RefCell, RefMut};
+use std::ffi::c_void;
 
+use windows::core::{IUnknown, IUnknown_Vtbl, Interface};
 use windows::Win32::Foundation::{BOOL, E_FAIL, E_INVALIDARG, LPARAM, WPARAM};
-use windows::Win32::UI::TextServices::{ITfContext, ITfKeyEventSink, ITfKeyEventSink_Impl};
+use windows::Win32::UI::TextServices::ITfContext;
 
+use crate::edit_session::TsfEditSessionContext;
 use crate::{WindowsKeySink, WindowsSinkError};
-use ferrite_tsf_host::TextServiceContext;
 
-/// A COM `ITfKeyEventSink` backed by the safe Windows key-sink façade.
+/// Local declaration of the TSF `ITfKeyEventSink` vtable.
+///
+/// `windows` imports Win32 interfaces without `_Impl` traits, so this local
+/// interface mirrors the original vtable (same IID and method layout) to let
+/// `#[implement]` build the COM object.
+#[windows::core::interface("aa80e7f5-2021-11d2-93e0-0060b067b86e")]
+unsafe trait ITfKeyEventSink: IUnknown {
+    unsafe fn OnSetFocus(&self, fforeground: BOOL) -> windows::core::Result<()>;
+
+    unsafe fn OnTestKeyDown(
+        &self,
+        pic: *mut c_void,
+        wparam: WPARAM,
+        lparam: LPARAM,
+        eaten: *mut BOOL,
+    ) -> windows::core::Result<()>;
+
+    unsafe fn OnTestKeyUp(
+        &self,
+        pic: *mut c_void,
+        wparam: WPARAM,
+        lparam: LPARAM,
+        eaten: *mut BOOL,
+    ) -> windows::core::Result<()>;
+
+    unsafe fn OnKeyDown(
+        &self,
+        pic: *mut c_void,
+        wparam: WPARAM,
+        lparam: LPARAM,
+        eaten: *mut BOOL,
+    ) -> windows::core::Result<()>;
+
+    unsafe fn OnKeyUp(
+        &self,
+        pic: *mut c_void,
+        wparam: WPARAM,
+        lparam: LPARAM,
+        eaten: *mut BOOL,
+    ) -> windows::core::Result<()>;
+
+    unsafe fn OnPreservedKey(
+        &self,
+        pic: *mut c_void,
+        rguid: *const windows::core::GUID,
+        eaten: *mut BOOL,
+    ) -> windows::core::Result<()>;
+}
+
+/// A COM `ITfKeyEventSink` backed by the safe Windows key-sink façade and the
+/// TSF edit-session context.
 ///
 /// The COM methods use `&self`, while the key sink has mutable host state. TSF
 /// invokes these callbacks synchronously, so `RefCell` provides the required
 /// interior mutability without adding an unsupported cross-thread contract.
 #[windows::core::implement(ITfKeyEventSink)]
-pub struct ComTsfBridge<C: TextServiceContext> {
-    key_sink: RefCell<WindowsKeySink<C>>,
-    context: Option<ITfContext>,
+pub struct ComTsfBridge {
+    key_sink: RefCell<WindowsKeySink<TsfEditSessionContext>>,
 }
 
-impl<C: TextServiceContext> ComTsfBridge<C> {
-    pub fn new(key_sink: WindowsKeySink<C>) -> Self {
+impl ComTsfBridge {
+    pub fn new(candidate_limit: usize) -> Self {
         Self {
-            key_sink: RefCell::new(key_sink),
-            context: None,
+            key_sink: RefCell::new(WindowsKeySink::new(
+                TsfEditSessionContext::new(),
+                candidate_limit,
+            )),
         }
     }
 
-    /// Keep the focused context alive for the next edit-session implementation.
+    /// Attach the focused context that receives edit-session text changes.
     pub fn attach_context(&mut self, context: ITfContext) {
-        self.context = Some(context);
+        self.key_sink
+            .borrow_mut()
+            .host_mut()
+            .context_mut()
+            .bind_context(context);
     }
 
     pub fn detach_context(&mut self) {
-        self.context = None;
+        self.key_sink
+            .borrow_mut()
+            .host_mut()
+            .context_mut()
+            .detach_context();
+    }
+
+    pub fn set_thread_id(&mut self, thread_id: u32) {
+        self.key_sink
+            .borrow_mut()
+            .host_mut()
+            .context_mut()
+            .set_thread_id(thread_id);
     }
 
     pub fn has_context(&self) -> bool {
-        self.context.is_some()
+        self.key_sink.borrow().host().context().has_context()
     }
 
-    pub fn key_sink(&self) -> Ref<'_, WindowsKeySink<C>> {
+    pub fn key_sink(&self) -> Ref<'_, WindowsKeySink<TsfEditSessionContext>> {
         self.key_sink.borrow()
     }
 
-    pub fn key_sink_mut(&self) -> RefMut<'_, WindowsKeySink<C>> {
+    pub fn key_sink_mut(&self) -> RefMut<'_, WindowsKeySink<TsfEditSessionContext>> {
         self.key_sink.borrow_mut()
     }
 }
 
-impl<C: TextServiceContext> ITfKeyEventSink_Impl for ComTsfBridge<C> {
-    fn OnSetFocus(&self, _fforeground: BOOL) -> windows::core::Result<()> {
+// `#[implement]` wraps the user struct in a generated `ComTsfBridge_Impl` COM
+// object and dispatches the vtable to that outer type, so the `_Impl` trait is
+// implemented for the generated wrapper (fields are reached through `Deref`).
+impl ITfKeyEventSink_Impl for ComTsfBridge_Impl {
+    unsafe fn OnSetFocus(&self, _fforeground: BOOL) -> windows::core::Result<()> {
         Ok(())
     }
 
-    fn OnTestKeyDown(
+    unsafe fn OnTestKeyDown(
         &self,
-        _pic: Option<&ITfContext>,
+        _pic: *mut c_void,
         wparam: WPARAM,
         _lparam: LPARAM,
-    ) -> windows::core::Result<BOOL> {
-        Ok(self
-            .key_sink
-            .borrow()
-            .on_test_key_down(wparam.0 as u16)
-            .into())
+        eaten: *mut BOOL,
+    ) -> windows::core::Result<()> {
+        let consumed = self.key_sink.borrow().on_test_key_down(wparam.0 as u16);
+        if !eaten.is_null() {
+            *eaten = BOOL(consumed as i32);
+        }
+        Ok(())
     }
 
-    fn OnTestKeyUp(
+    unsafe fn OnTestKeyUp(
         &self,
-        _pic: Option<&ITfContext>,
+        _pic: *mut c_void,
         wparam: WPARAM,
         _lparam: LPARAM,
-    ) -> windows::core::Result<BOOL> {
-        let consumed = self
-            .key_sink
-            .borrow_mut()
-            .on_key_up(wparam.0 as u16)
-            .map_err(callback_error)?;
-        Ok(consumed.into())
+        eaten: *mut BOOL,
+    ) -> windows::core::Result<()> {
+        let consumed = match self.key_sink.borrow_mut().on_key_up(wparam.0 as u16) {
+            Ok(consumed) => consumed,
+            Err(WindowsSinkError::UnsupportedVirtualKey) => false,
+            Err(error) => return Err(callback_error(error)),
+        };
+        if !eaten.is_null() {
+            *eaten = BOOL(consumed as i32);
+        }
+        Ok(())
     }
 
-    fn OnKeyDown(
+    unsafe fn OnKeyDown(
         &self,
-        _pic: Option<&ITfContext>,
+        pic: *mut c_void,
         wparam: WPARAM,
         _lparam: LPARAM,
-    ) -> windows::core::Result<BOOL> {
-        let consumed = match self.key_sink.borrow_mut().on_key_down(wparam.0 as u16) {
+        eaten: *mut BOOL,
+    ) -> windows::core::Result<()> {
+        let mut sink = self.key_sink.borrow_mut();
+        if let Some(context) = ITfContext::from_raw_borrowed(&pic).cloned() {
+            sink.host_mut().context_mut().bind_context(context);
+        }
+        let consumed = match sink.on_key_down(wparam.0 as u16) {
             Ok(result) => result.consumed,
             Err(WindowsSinkError::UnsupportedVirtualKey) => false,
             Err(error) => return Err(callback_error(error)),
         };
-        Ok(consumed.into())
+        if !eaten.is_null() {
+            *eaten = BOOL(consumed as i32);
+        }
+        Ok(())
     }
 
-    fn OnKeyUp(
+    unsafe fn OnKeyUp(
         &self,
-        _pic: Option<&ITfContext>,
+        _pic: *mut c_void,
         wparam: WPARAM,
         _lparam: LPARAM,
-    ) -> windows::core::Result<BOOL> {
-        let consumed = self
-            .key_sink
-            .borrow_mut()
-            .on_key_up(wparam.0 as u16)
-            .map_err(callback_error)?;
-        Ok(consumed.into())
+        eaten: *mut BOOL,
+    ) -> windows::core::Result<()> {
+        let consumed = match self.key_sink.borrow_mut().on_key_up(wparam.0 as u16) {
+            Ok(consumed) => consumed,
+            Err(WindowsSinkError::UnsupportedVirtualKey) => false,
+            Err(error) => return Err(callback_error(error)),
+        };
+        if !eaten.is_null() {
+            *eaten = BOOL(consumed as i32);
+        }
+        Ok(())
     }
 
-    fn OnPreservedKey(
+    unsafe fn OnPreservedKey(
         &self,
-        _pic: Option<&ITfContext>,
+        _pic: *mut c_void,
         _rguid: *const windows::core::GUID,
-    ) -> windows::core::Result<BOOL> {
-        Ok(false.into())
+        eaten: *mut BOOL,
+    ) -> windows::core::Result<()> {
+        if !eaten.is_null() {
+            *eaten = BOOL(0);
+        }
+        Ok(())
     }
 }
 
@@ -122,5 +216,43 @@ fn callback_error(error: WindowsSinkError) -> windows::core::Error {
     match error {
         WindowsSinkError::UnsupportedVirtualKey => windows::core::Error::from_hresult(E_INVALIDARG),
         WindowsSinkError::Host(_) => windows::core::Error::from_hresult(E_FAIL),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ComTsfBridge;
+    use windows::core::Interface;
+    use windows::Win32::Foundation::{LPARAM, WPARAM};
+    use windows::Win32::UI::TextServices::ITfKeyEventSink as ImportedSink;
+
+    #[test]
+    fn com_object_dispatches_calls_through_the_tsf_vtable_layout() {
+        let bridge = ComTsfBridge::new(5);
+        {
+            let mut sink = bridge.key_sink_mut();
+            sink.activate().expect("sink activates");
+            sink.focus().expect("sink focuses");
+        }
+        let local: super::ITfKeyEventSink = bridge.into();
+        let sink: ImportedSink = local.cast().expect("IID matches TSF key sink");
+        let eaten = unsafe { sink.OnTestKeyDown(None, WPARAM(0x41), LPARAM(0)) }
+            .expect("supported key is tested");
+        assert!(eaten.as_bool());
+        let eaten = unsafe { sink.OnTestKeyDown(None, WPARAM(0x70), LPARAM(0)) }
+            .expect("unknown key is tested");
+        assert!(!eaten.as_bool());
+        let eaten = unsafe { sink.OnKeyDown(None, WPARAM(0x41), LPARAM(0)) }
+            .expect("supported key is dispatched");
+        assert!(eaten.as_bool());
+        let eaten = unsafe { sink.OnKeyUp(None, WPARAM(0x41), LPARAM(0)) }
+            .expect("supported key-up is accepted");
+        assert!(!eaten.as_bool());
+        let eaten = unsafe { sink.OnTestKeyUp(None, WPARAM(0x70), LPARAM(0)) }
+            .expect("unknown key-up is tested without failing");
+        assert!(!eaten.as_bool());
+        let eaten = unsafe { sink.OnKeyUp(None, WPARAM(0x70), LPARAM(0)) }
+            .expect("unknown key-up is accepted without failing");
+        assert!(!eaten.as_bool());
     }
 }

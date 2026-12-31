@@ -1,14 +1,17 @@
 //! CI-only helper: activates the registered Ferrite TSF profile for this logon session.
 //!
-//! This is not a user-facing installer command; it exists so the GitHub Actions
-//! real-host smoke test can switch the runner session to the Ferrite profile
-//! before launching Notepad.
+//! GitHub's Windows runner only has the en-US language installed, so when the
+//! product's zh-CN profile cannot be activated this helper registers a
+//! test-only en-US profile under the same CLSID/profile GUID, activates it, and
+//! unregisters it via the `cleanup` argument. This is not shipped to users.
 #![cfg(all(windows, feature = "com"))]
 #![allow(unsafe_code)]
 
-use std::{process, ptr};
+use std::{env, process, ptr};
 
-use ferrite_tsf_windows::{TEXT_SERVICE_CLSID, TEXT_SERVICE_LANGID, TEXT_SERVICE_PROFILE_GUID};
+use ferrite_tsf_windows::{
+    TEXT_SERVICE_CLSID, TEXT_SERVICE_DESCRIPTION, TEXT_SERVICE_LANGID, TEXT_SERVICE_PROFILE_GUID,
+};
 use windows::core::Interface;
 use windows::Win32::Foundation::BOOL;
 use windows::Win32::System::Com::{
@@ -17,92 +20,88 @@ use windows::Win32::System::Com::{
 use windows::Win32::UI::Input::KeyboardAndMouse::HKL;
 use windows::Win32::UI::TextServices::{
     CLSID_TF_InputProcessorProfiles, ITfInputProcessorProfileMgr, ITfInputProcessorProfiles,
-    TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE, TF_IPPMF_ENABLEPROFILE, TF_IPPMF_FORPROCESS,
-    TF_IPPMF_FORSESSION, TF_PROFILETYPE_INPUTPROCESSOR,
+    TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE, TF_IPPMF_ENABLEPROFILE, TF_IPPMF_FORSESSION,
+    TF_PROFILETYPE_INPUTPROCESSOR,
 };
 
-fn activate_with(manager: &ITfInputProcessorProfileMgr, label: &str, flags: u32) -> bool {
+const E2E_LANGID: u16 = 0x0409;
+
+fn open_manager() -> (ITfInputProcessorProfiles, ITfInputProcessorProfileMgr) {
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        let profiles: ITfInputProcessorProfiles =
+            CoCreateInstance(&CLSID_TF_InputProcessorProfiles, None, CLSCTX_INPROC_SERVER)
+                .expect("create ITfInputProcessorProfiles");
+        let manager: ITfInputProcessorProfileMgr =
+            profiles.cast().expect("cast ITfInputProcessorProfileMgr");
+        (profiles, manager)
+    }
+}
+
+fn activate(manager: &ITfInputProcessorProfileMgr, langid: u16, label: &str) -> bool {
+    let flags =
+        TF_IPPMF_FORSESSION | TF_IPPMF_ENABLEPROFILE | TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE;
     let result = unsafe {
         manager.ActivateProfile(
             TF_PROFILETYPE_INPUTPROCESSOR,
-            TEXT_SERVICE_LANGID,
+            langid,
             &TEXT_SERVICE_CLSID,
             &TEXT_SERVICE_PROFILE_GUID,
             HKL(ptr::null_mut()),
             flags,
         )
     };
-    println!("ActivateProfile {label} flags=0x{flags:08X}: {result:?}");
+    println!("ActivateProfile {label} lang=0x{langid:04X} flags=0x{flags:08X}: {result:?}");
     result.is_ok()
 }
 
 fn main() {
-    unsafe {
-        let init = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
-        println!("CoInitializeEx: {init:?}");
-        let profiles: ITfInputProcessorProfiles =
-            match CoCreateInstance(&CLSID_TF_InputProcessorProfiles, None, CLSCTX_INPROC_SERVER) {
-                Ok(profiles) => profiles,
-                Err(error) => {
-                    println!("CoCreateInstance failed: {error:?}");
-                    process::exit(1);
-                }
-            };
-        let manager: ITfInputProcessorProfileMgr = match profiles.cast() {
-            Ok(manager) => manager,
-            Err(error) => {
-                println!("cast failed: {error:?}");
-                process::exit(1);
-            }
+    let cleanup = env::args().any(|arg| arg == "cleanup");
+    let (profiles, manager) = open_manager();
+    if cleanup {
+        let result = unsafe {
+            manager.UnregisterProfile(
+                &TEXT_SERVICE_CLSID,
+                E2E_LANGID,
+                &TEXT_SERVICE_PROFILE_GUID,
+                0,
+            )
         };
-        match profiles.GetCurrentLanguage() {
-            Ok(langid) => println!("current language: 0x{langid:04X}"),
-            Err(error) => println!("GetCurrentLanguage failed: {error:?}"),
-        }
-        let enable = profiles.EnableLanguageProfile(
-            &TEXT_SERVICE_CLSID,
-            TEXT_SERVICE_LANGID,
-            &TEXT_SERVICE_PROFILE_GUID,
-            BOOL(1),
-        );
-        println!("EnableLanguageProfile: {enable:?}");
-        let language = profiles.ActivateLanguageProfile(
-            &TEXT_SERVICE_CLSID,
-            TEXT_SERVICE_LANGID,
-            &TEXT_SERVICE_PROFILE_GUID,
-        );
-        println!("ActivateLanguageProfile: {language:?}");
-        let dont_care = TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE;
-        let candidates = [
-            (
-                "session+enable+dontcare",
-                TF_IPPMF_FORSESSION | TF_IPPMF_ENABLEPROFILE | dont_care,
-            ),
-            (
-                "session+enable",
-                TF_IPPMF_FORSESSION | TF_IPPMF_ENABLEPROFILE,
-            ),
-            (
-                "process+enable+dontcare",
-                TF_IPPMF_FORPROCESS | TF_IPPMF_ENABLEPROFILE | dont_care,
-            ),
-            (
-                "process+enable",
-                TF_IPPMF_FORPROCESS | TF_IPPMF_ENABLEPROFILE,
-            ),
-            ("dontcare", dont_care),
-        ];
-        let mut activated = false;
-        for (label, flags) in candidates {
-            if activate_with(&manager, label, flags) {
-                activated = true;
-                break;
-            }
-        }
-        if !activated {
-            println!("all ActivateProfile attempts failed");
-            process::exit(1);
-        }
-        println!("activated ferrite profile");
+        println!("UnregisterProfile en-US test profile: {result:?}");
+        return;
     }
+    unsafe {
+        if let Ok(langid) = profiles.GetCurrentLanguage() {
+            println!("current language: 0x{langid:04X}");
+        }
+    }
+    if activate(&manager, TEXT_SERVICE_LANGID, "zh-CN product profile") {
+        println!("activated ferrite profile");
+        return;
+    }
+    println!("zh-CN profile not activatable here; registering en-US test profile");
+    let description: Vec<u16> = TEXT_SERVICE_DESCRIPTION
+        .encode_utf16()
+        .chain(Some(0))
+        .collect();
+    let description_slice = &description[..description.len() - 1];
+    let registered = unsafe {
+        manager.RegisterProfile(
+            &TEXT_SERVICE_CLSID,
+            E2E_LANGID,
+            &TEXT_SERVICE_PROFILE_GUID,
+            description_slice,
+            &[],
+            0,
+            HKL(ptr::null_mut()),
+            0,
+            BOOL(1),
+            0,
+        )
+    };
+    println!("RegisterProfile en-US test profile: {registered:?}");
+    if !activate(&manager, E2E_LANGID, "en-US test profile") {
+        process::exit(1);
+    }
+    println!("activated ferrite profile");
 }

@@ -68,6 +68,7 @@ jobs:
               if (Test-Path $log) { Get-Content $log } else { 'NO_DEBUG_LOG' }
               Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
             } finally {
+              & $activate cleanup 2>&1 | ForEach-Object { Write-Output $_ }
               & $helper unregister
               Write-Output "UNREGISTER_EXIT=$LASTEXITCODE"
               if (Test-Path $log) {

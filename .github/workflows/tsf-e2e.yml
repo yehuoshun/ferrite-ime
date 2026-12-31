@@ -57,8 +57,10 @@ jobs:
             $hostOutput | ForEach-Object { Write-Output $_ }
             Write-Output "HOST_EXIT=$LASTEXITCODE"
             if (($hostOutput -join "`n") -notmatch 'HOST_DLL_LOADED=True') { throw 'ferrite TIP DLL not loaded in host process' }
+            if (($hostOutput -join "`n") -notmatch 'HOST_TEXT=你好') { throw 'committed candidate text not found in host edit control' }
             if (Test-Path $log) { Write-Output '--- ferrite-debug.log ---'; Get-Content $log } else { Write-Output 'NO_DEBUG_LOG' }
             if (-not (Test-Path $log)) { throw 'debug log not produced: TIP was not activated in host process' }
+            if ((Get-Content $log -Raw) -notmatch 'StartComposition ok') { throw 'composition did not start in host process' }
           } catch {
             $failed = $true
             Write-Output "E2E_ERROR: $($_.Exception.Message)"

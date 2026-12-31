@@ -28,6 +28,49 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 
 const E2E_LANGID: u16 = 0x0409;
+const ILOT_UNINSTALL: u32 = 0x1;
+
+#[link(name = "input")]
+extern "system" {
+    fn InstallLayoutOrTip(psz: *const u16, flags: u32) -> BOOL;
+}
+
+fn layout_or_tip_string(langid: u16) -> Vec<u16> {
+    fn guid(guid: &windows::core::GUID) -> String {
+        format!(
+            "{{{:08X}-{:04X}-{:04X}-{:02X}{:02X}-{:02X}{:02X}{:02X}{:02X}{:02X}{:02X}}}",
+            guid.data1,
+            guid.data2,
+            guid.data3,
+            guid.data4[0],
+            guid.data4[1],
+            guid.data4[2],
+            guid.data4[3],
+            guid.data4[4],
+            guid.data4[5],
+            guid.data4[6],
+            guid.data4[7]
+        )
+    }
+    format!(
+        "0x{:04X}:{}{};",
+        langid,
+        guid(&TEXT_SERVICE_CLSID),
+        guid(&TEXT_SERVICE_PROFILE_GUID)
+    )
+    .encode_utf16()
+    .chain(Some(0))
+    .collect()
+}
+
+fn apply_layout(langid: u16, flags: u32, label: &str) {
+    let wide = layout_or_tip_string(langid);
+    let ok = unsafe { InstallLayoutOrTip(wide.as_ptr(), flags) };
+    println!(
+        "InstallLayoutOrTip {label} flags=0x{flags:X}: ok={}",
+        ok.as_bool()
+    );
+}
 
 fn hkl_text(hkl: HKL) -> String {
     format!("0x{:016X}", hkl.0 as usize)
@@ -109,6 +152,7 @@ fn main() {
     let status = env::args().any(|arg| arg == "status");
     let (profiles, manager) = open_manager();
     if cleanup {
+        apply_layout(E2E_LANGID, ILOT_UNINSTALL, "en-US uninstall");
         let result = unsafe {
             manager.UnregisterProfile(
                 &TEXT_SERVICE_CLSID,
@@ -168,6 +212,7 @@ fn main() {
         )
     };
     println!("RegisterProfile en-US test profile: {registered:?}");
+    apply_layout(E2E_LANGID, 0, "en-US install");
     let enabled = unsafe {
         profiles.EnableLanguageProfile(
             &TEXT_SERVICE_CLSID,

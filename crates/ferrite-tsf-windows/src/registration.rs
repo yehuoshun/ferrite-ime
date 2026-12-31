@@ -9,7 +9,7 @@ mod registry_keys;
 use std::fmt;
 use std::path::{Path, PathBuf};
 
-use windows::core::{Error, IUnknown, GUID};
+use windows::core::{Error, IUnknown, GUID, PCWSTR};
 use windows::Win32::Foundation::{BOOL, WIN32_ERROR};
 use windows::Win32::System::Com::{
     CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_INPROC_SERVER,
@@ -18,8 +18,48 @@ use windows::Win32::System::Com::{
 use windows::Win32::UI::Input::KeyboardAndMouse::HKL;
 use windows::Win32::UI::TextServices::{
     CLSID_TF_CategoryMgr, CLSID_TF_InputProcessorProfiles, ITfCategoryMgr,
-    ITfInputProcessorProfileMgr, ITfInputProcessorProfiles, GUID_TFCAT_TIP_KEYBOARD,
+    ITfInputProcessorProfileMgr, ITfInputProcessorProfiles, GUID_TFCAT_CATEGORY_OF_TIP,
+    GUID_TFCAT_TIPCAP_IMMERSIVESUPPORT, GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT,
+    GUID_TFCAT_TIPCAP_UIELEMENTENABLED, GUID_TFCAT_TIP_KEYBOARD,
 };
+
+#[link(name = "input")]
+extern "system" {
+    #[link_name = "InstallLayoutOrTip"]
+    fn install_layout_or_tip(psz: PCWSTR, dw_flags: u32) -> BOOL;
+}
+
+const ILOT_UNINSTALL: u32 = 0x1;
+
+const TIP_CATEGORIES: [(GUID, GUID); 5] = [
+    (GUID_TFCAT_CATEGORY_OF_TIP, GUID_TFCAT_TIP_KEYBOARD),
+    (GUID_TFCAT_TIP_KEYBOARD, TEXT_SERVICE_CLSID),
+    (GUID_TFCAT_TIPCAP_IMMERSIVESUPPORT, TEXT_SERVICE_CLSID),
+    (GUID_TFCAT_TIPCAP_UIELEMENTENABLED, TEXT_SERVICE_CLSID),
+    (GUID_TFCAT_TIPCAP_SYSTRAYSUPPORT, TEXT_SERVICE_CLSID),
+];
+
+fn layout_or_tip_string(langid: u16) -> Vec<u16> {
+    let value = format!(
+        "0x{:04X}:{}{};",
+        langid,
+        guid_to_registry_string(&TEXT_SERVICE_CLSID),
+        guid_to_registry_string(&TEXT_SERVICE_PROFILE_GUID)
+    );
+    value.encode_utf16().chain(Some(0)).collect()
+}
+
+fn apply_layout_or_tip(langid: u16, flags: u32) -> Result<(), RegistrationError> {
+    let wide = layout_or_tip_string(langid);
+    let installed = unsafe { install_layout_or_tip(PCWSTR(wide.as_ptr()), flags) };
+    if installed.as_bool() {
+        return Ok(());
+    }
+    Err(RegistrationError::new(
+        "InstallLayoutOrTip",
+        format!("0x{:08X}", Error::from_win32().code().0 as u32),
+    ))
+}
 
 use crate::tsf_bindings::{
     guid_to_registry_string, TEXT_SERVICE_CLSID, TEXT_SERVICE_DESCRIPTION, TEXT_SERVICE_LANGID,
@@ -114,18 +154,21 @@ fn register_tsf_profile() -> Result<(), RegistrationError> {
         RegistrationError::windows("ITfInputProcessorProfiles::Register", error)
     })?;
 
-    if let Err(error) = unsafe {
-        categories.RegisterCategory(
-            &TEXT_SERVICE_CLSID,
-            &GUID_TFCAT_TIP_KEYBOARD,
-            &TEXT_SERVICE_CLSID,
-        )
-    } {
-        let _ = unsafe { profiles.Unregister(&TEXT_SERVICE_CLSID) };
-        return Err(RegistrationError::windows(
-            "ITfCategoryMgr::RegisterCategory",
-            error,
-        ));
+    for (index, (category, item)) in TIP_CATEGORIES.iter().enumerate() {
+        if let Err(error) =
+            unsafe { categories.RegisterCategory(&TEXT_SERVICE_CLSID, category, item) }
+        {
+            for (done_category, done_item) in &TIP_CATEGORIES[..index] {
+                let _ = unsafe {
+                    categories.UnregisterCategory(&TEXT_SERVICE_CLSID, done_category, done_item)
+                };
+            }
+            let _ = unsafe { profiles.Unregister(&TEXT_SERVICE_CLSID) };
+            return Err(RegistrationError::windows(
+                "ITfCategoryMgr::RegisterCategory",
+                error,
+            ));
+        }
     }
 
     let description = wide(TEXT_SERVICE_DESCRIPTION);
@@ -144,20 +187,37 @@ fn register_tsf_profile() -> Result<(), RegistrationError> {
             0,
         )
     };
-    if let Err(error) = result {
-        let _ = unsafe {
-            categories.UnregisterCategory(
-                &TEXT_SERVICE_CLSID,
-                &GUID_TFCAT_TIP_KEYBOARD,
-                &TEXT_SERVICE_CLSID,
-            )
-        };
+    let rollback_categories = |categories: &ITfCategoryMgr,
+                               profiles: &ITfInputProcessorProfiles| {
+        for (category, item) in &TIP_CATEGORIES {
+            let _ = unsafe { categories.UnregisterCategory(&TEXT_SERVICE_CLSID, category, item) };
+        }
         let _ = unsafe { profiles.Unregister(&TEXT_SERVICE_CLSID) };
+    };
+    if let Err(error) = result {
+        rollback_categories(&categories, &profiles);
         return Err(RegistrationError::windows(
             "ITfInputProcessorProfileMgr::RegisterProfile",
             error,
         ));
     }
+
+    if let Err(error) = unsafe {
+        profiles.EnableLanguageProfile(
+            &TEXT_SERVICE_CLSID,
+            TEXT_SERVICE_LANGID,
+            &TEXT_SERVICE_PROFILE_GUID,
+            BOOL(1),
+        )
+    } {
+        rollback_categories(&categories, &profiles);
+        return Err(RegistrationError::windows(
+            "ITfInputProcessorProfiles::EnableLanguageProfile",
+            error,
+        ));
+    }
+
+    let _ = apply_layout_or_tip(TEXT_SERVICE_LANGID, 0);
     Ok(())
 }
 
@@ -172,6 +232,7 @@ fn unregister_tsf_profile() -> Result<(), RegistrationError> {
     )?;
     let categories: ITfCategoryMgr =
         create_com(&CLSID_TF_CategoryMgr, "CoCreateInstance(ITfCategoryMgr)")?;
+    let _ = apply_layout_or_tip(TEXT_SERVICE_LANGID, ILOT_UNINSTALL);
     let _ = unsafe {
         manager.UnregisterProfile(
             &TEXT_SERVICE_CLSID,
@@ -180,13 +241,9 @@ fn unregister_tsf_profile() -> Result<(), RegistrationError> {
             0,
         )
     };
-    let _ = unsafe {
-        categories.UnregisterCategory(
-            &TEXT_SERVICE_CLSID,
-            &GUID_TFCAT_TIP_KEYBOARD,
-            &TEXT_SERVICE_CLSID,
-        )
-    };
+    for (category, item) in &TIP_CATEGORIES {
+        let _ = unsafe { categories.UnregisterCategory(&TEXT_SERVICE_CLSID, category, item) };
+    }
     unsafe { profiles.Unregister(&TEXT_SERVICE_CLSID) }
         .map_err(|error| RegistrationError::windows("ITfInputProcessorProfiles::Unregister", error))
 }

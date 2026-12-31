@@ -9,7 +9,7 @@ mod registry_keys;
 use std::fmt;
 use std::path::{Path, PathBuf};
 
-use windows::core::{Error, IUnknown};
+use windows::core::{Error, IUnknown, GUID};
 use windows::Win32::Foundation::{BOOL, WIN32_ERROR};
 use windows::Win32::System::Com::{
     CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_INPROC_SERVER,
@@ -17,7 +17,8 @@ use windows::Win32::System::Com::{
 };
 use windows::Win32::UI::Input::KeyboardAndMouse::HKL;
 use windows::Win32::UI::TextServices::{
-    CLSID_TF_InputProcessorProfiles, ITfInputProcessorProfileMgr, ITfInputProcessorProfiles,
+    CLSID_TF_CategoryMgr, CLSID_TF_InputProcessorProfiles, ITfCategoryMgr,
+    ITfInputProcessorProfileMgr, ITfInputProcessorProfiles, GUID_TFCAT_TIP_KEYBOARD,
 };
 
 use crate::tsf_bindings::{
@@ -89,31 +90,43 @@ impl fmt::Display for RegistrationError {
 
 impl std::error::Error for RegistrationError {}
 
+fn create_com<T: windows::core::Interface>(
+    clsid: &GUID,
+    step: &'static str,
+) -> Result<T, RegistrationError> {
+    unsafe { CoCreateInstance(clsid, None::<&IUnknown>, CLSCTX_INPROC_SERVER) }
+        .map_err(|error| RegistrationError::windows(step, error))
+}
+
 fn register_tsf_profile() -> Result<(), RegistrationError> {
-    let profiles: ITfInputProcessorProfiles = unsafe {
-        CoCreateInstance(
-            &CLSID_TF_InputProcessorProfiles,
-            None::<&IUnknown>,
-            CLSCTX_INPROC_SERVER,
-        )
-    }
-    .map_err(|error| {
-        RegistrationError::windows("CoCreateInstance(ITfInputProcessorProfiles)", error)
-    })?;
-    let manager: ITfInputProcessorProfileMgr = unsafe {
-        CoCreateInstance(
-            &CLSID_TF_InputProcessorProfiles,
-            None::<&IUnknown>,
-            CLSCTX_INPROC_SERVER,
-        )
-    }
-    .map_err(|error| {
-        RegistrationError::windows("CoCreateInstance(ITfInputProcessorProfileMgr)", error)
-    })?;
+    let profiles: ITfInputProcessorProfiles = create_com(
+        &CLSID_TF_InputProcessorProfiles,
+        "CoCreateInstance(ITfInputProcessorProfiles)",
+    )?;
+    let manager: ITfInputProcessorProfileMgr = create_com(
+        &CLSID_TF_InputProcessorProfiles,
+        "CoCreateInstance(ITfInputProcessorProfileMgr)",
+    )?;
+    let categories: ITfCategoryMgr =
+        create_com(&CLSID_TF_CategoryMgr, "CoCreateInstance(ITfCategoryMgr)")?;
 
     unsafe { profiles.Register(&TEXT_SERVICE_CLSID) }.map_err(|error| {
         RegistrationError::windows("ITfInputProcessorProfiles::Register", error)
     })?;
+
+    if let Err(error) = unsafe {
+        categories.RegisterCategory(
+            &TEXT_SERVICE_CLSID,
+            &GUID_TFCAT_TIP_KEYBOARD,
+            &TEXT_SERVICE_CLSID,
+        )
+    } {
+        let _ = unsafe { profiles.Unregister(&TEXT_SERVICE_CLSID) };
+        return Err(RegistrationError::windows(
+            "ITfCategoryMgr::RegisterCategory",
+            error,
+        ));
+    }
 
     let description = wide(TEXT_SERVICE_DESCRIPTION);
     let description_slice = &description[..description.len() - 1];
@@ -132,6 +145,13 @@ fn register_tsf_profile() -> Result<(), RegistrationError> {
         )
     };
     if let Err(error) = result {
+        let _ = unsafe {
+            categories.UnregisterCategory(
+                &TEXT_SERVICE_CLSID,
+                &GUID_TFCAT_TIP_KEYBOARD,
+                &TEXT_SERVICE_CLSID,
+            )
+        };
         let _ = unsafe { profiles.Unregister(&TEXT_SERVICE_CLSID) };
         return Err(RegistrationError::windows(
             "ITfInputProcessorProfileMgr::RegisterProfile",
@@ -142,32 +162,29 @@ fn register_tsf_profile() -> Result<(), RegistrationError> {
 }
 
 fn unregister_tsf_profile() -> Result<(), RegistrationError> {
-    let profiles: ITfInputProcessorProfiles = unsafe {
-        CoCreateInstance(
-            &CLSID_TF_InputProcessorProfiles,
-            None::<&IUnknown>,
-            CLSCTX_INPROC_SERVER,
-        )
-    }
-    .map_err(|error| {
-        RegistrationError::windows("CoCreateInstance(ITfInputProcessorProfiles)", error)
-    })?;
-    let manager: ITfInputProcessorProfileMgr = unsafe {
-        CoCreateInstance(
-            &CLSID_TF_InputProcessorProfiles,
-            None::<&IUnknown>,
-            CLSCTX_INPROC_SERVER,
-        )
-    }
-    .map_err(|error| {
-        RegistrationError::windows("CoCreateInstance(ITfInputProcessorProfileMgr)", error)
-    })?;
+    let profiles: ITfInputProcessorProfiles = create_com(
+        &CLSID_TF_InputProcessorProfiles,
+        "CoCreateInstance(ITfInputProcessorProfiles)",
+    )?;
+    let manager: ITfInputProcessorProfileMgr = create_com(
+        &CLSID_TF_InputProcessorProfiles,
+        "CoCreateInstance(ITfInputProcessorProfileMgr)",
+    )?;
+    let categories: ITfCategoryMgr =
+        create_com(&CLSID_TF_CategoryMgr, "CoCreateInstance(ITfCategoryMgr)")?;
     let _ = unsafe {
         manager.UnregisterProfile(
             &TEXT_SERVICE_CLSID,
             TEXT_SERVICE_LANGID,
             &TEXT_SERVICE_PROFILE_GUID,
             0,
+        )
+    };
+    let _ = unsafe {
+        categories.UnregisterCategory(
+            &TEXT_SERVICE_CLSID,
+            &GUID_TFCAT_TIP_KEYBOARD,
+            &TEXT_SERVICE_CLSID,
         )
     };
     unsafe { profiles.Unregister(&TEXT_SERVICE_CLSID) }

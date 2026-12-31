@@ -20,8 +20,8 @@ use windows::Win32::UI::TextServices::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetWindowTextW, PeekMessageW,
-    SetForegroundWindow, ShowWindow, TranslateMessage, MSG, SW_SHOW, WINDOW_EX_STYLE,
-    WS_OVERLAPPEDWINDOW, WS_VISIBLE,
+    SetForegroundWindow, ShowWindow, TranslateMessage, ES_AUTOHSCROLL, MSG, SW_SHOW,
+    WINDOW_EX_STYLE, WINDOW_STYLE, WS_CHILD, WS_OVERLAPPEDWINDOW, WS_VISIBLE,
 };
 
 use ferrite_tsf_windows::{TEXT_SERVICE_CLSID, TEXT_SERVICE_PROFILE_GUID};
@@ -145,10 +145,27 @@ pub fn run() -> i32 {
         )
     }
     .expect("create host window");
+    let edit = unsafe {
+        CreateWindowExW(
+            WINDOW_EX_STYLE(0),
+            w!("EDIT"),
+            w!(""),
+            WS_CHILD | WS_VISIBLE | WINDOW_STYLE(ES_AUTOHSCROLL as u32),
+            10,
+            10,
+            460,
+            30,
+            hwnd,
+            None,
+            class.hInstance,
+            None,
+        )
+    }
+    .expect("create edit control");
     unsafe {
         let _ = ShowWindow(hwnd, SW_SHOW);
         let _ = SetForegroundWindow(hwnd);
-        let _ = SetFocus(hwnd);
+        let _ = SetFocus(edit);
     }
     pump(Duration::from_millis(500));
     println!("HOST_FOCUSED foreground={}", unsafe {
@@ -168,10 +185,10 @@ pub fn run() -> i32 {
     pump(Duration::from_millis(800));
     report_active("after-for-session");
 
-    type_text("nihao ");
+    type_text("nihao1");
     pump(Duration::from_millis(800));
     let mut buffer = [0u16; 256];
-    let length = unsafe { GetWindowTextW(hwnd, &mut buffer) }.max(0) as usize;
+    let length = unsafe { GetWindowTextW(edit, &mut buffer) }.max(0) as usize;
     println!("HOST_TEXT={}", String::from_utf16_lossy(&buffer[..length]));
     let loaded = unsafe { GetModuleHandleW(w!("ferrite_tsf_windows.dll")) }.is_ok();
     println!("HOST_DLL_LOADED={loaded}");

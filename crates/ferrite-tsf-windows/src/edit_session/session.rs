@@ -81,6 +81,10 @@ impl TextEditSession {
         };
         let context = context.ok_or_else(disconnected)?;
         let action = plan_action(&self.operation, composition.is_some());
+        crate::debug_log::log(&format!(
+            "DoEditSession apply ec={ec} action={action:?} has_composition={}",
+            composition.is_some()
+        ));
         // SAFETY: `ec` comes from TSF inside `DoEditSession`; handles belong to `context`.
         unsafe {
             match action {
@@ -101,6 +105,7 @@ impl TextEditSession {
                         return Err(error);
                     }
                     self.inner.borrow_mut().composition = Some(composition);
+                    crate::debug_log::log("StartComposition ok");
                 }
                 EditAction::UpdateComposition => {
                     let composition = composition.ok_or_else(disconnected)?;

@@ -20,6 +20,7 @@ impl ITfEditSession_Impl for TextEditSession_Impl {
     unsafe fn DoEditSession(&self, ec: u32) -> windows::core::Result<()> {
         let result = self.apply(ec);
         if let Err(error) = &result {
+            crate::debug_log::log(&format!("DoEditSession failed ec={ec} error={error:?}"));
             if let Ok(mut state) = self.inner.try_borrow_mut() {
                 state.record(error.code().0);
             }

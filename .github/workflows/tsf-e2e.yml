@@ -1,0 +1,65 @@
+name: TSF E2E
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tsf-e2e:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build text service and registration helper
+        run: cargo build -p ferrite-tsf-windows --features com --bins --lib
+      - name: Run real-host smoke test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $helper = (Resolve-Path 'target\debug\ferrite-ime-register.exe').Path
+          $dll = (Resolve-Path 'target\debug\ferrite_tsf_windows.dll').Path
+          $log = Join-Path $env:RUNNER_TEMP 'ferrite-debug.log'
+          if (Test-Path $log) { Remove-Item $log }
+          & $helper register $dll
+          if ($LASTEXITCODE -ne 0) { throw "register failed: $LASTEXITCODE" }
+          Add-Type @'
+          using System;
+          using System.Runtime.InteropServices;
+          public static class Win32Key {
+              [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+              [DllImport("user32.dll")] public static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
+              [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+          }
+          '@
+          $env:FERRITE_DEBUG_LOG = $log
+          try {
+            $p = Start-Process notepad.exe -PassThru
+            Start-Sleep -Seconds 3
+            $p.Refresh()
+            [Win32Key]::ShowWindow($p.MainWindowHandle, 5) | Out-Null
+            [Win32Key]::SetForegroundWindow($p.MainWindowHandle) | Out-Null
+            Start-Sleep -Milliseconds 800
+            foreach ($ch in 'nihao') {
+              $vk = [byte][char]($ch.ToUpper())
+              [Win32Key]::keybd_event($vk, 0, 0, [UIntPtr]::Zero)
+              [Win32Key]::keybd_event($vk, 0, 2, [UIntPtr]::Zero)
+              Start-Sleep -Milliseconds 150
+            }
+            [Win32Key]::keybd_event(0x20, 0, 0, [UIntPtr]::Zero)
+            [Win32Key]::keybd_event(0x20, 0, 2, [UIntPtr]::Zero)
+            Start-Sleep -Seconds 2
+            "NOTEPAD_PID=$($p.Id) HANDLE=$($p.MainWindowHandle)"
+            if (Test-Path $log) { Get-Content $log } else { 'NO_DEBUG_LOG' }
+            Get-Process ferrite-ime-register -ErrorAction SilentlyContinue | Out-Null
+            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          } finally {
+            & $helper unregister
+            if (Test-Path $log) {
+              Write-Output '--- ferrite-debug.log ---'
+              Get-Content $log
+            }
+          }

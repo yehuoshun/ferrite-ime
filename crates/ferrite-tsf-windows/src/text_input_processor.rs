@@ -92,6 +92,10 @@ impl Drop for TsfTextServiceCom {
 
 impl ITfTextInputProcessor_Impl for TsfTextServiceCom_Impl {
     unsafe fn Activate(&self, ptim: *mut c_void, tid: u32) -> windows::core::Result<()> {
+        crate::debug_log::log(&format!(
+            "Activate start tid={tid} ptim_null={}",
+            ptim.is_null()
+        ));
         if ptim.is_null() {
             return Err(Error::from_hresult(E_POINTER));
         }
@@ -105,13 +109,14 @@ impl ITfTextInputProcessor_Impl for TsfTextServiceCom_Impl {
             if runtime.thread_mgr.is_some() {
                 return Err(Error::from_hresult(E_FAIL));
             }
-            runtime
-                .service
-                .activate(tid)
-                .map_err(|_| Error::from_hresult(E_FAIL))?;
+            if let Err(error) = runtime.service.activate(tid) {
+                crate::debug_log::log(&format!("service.activate failed: {error:?}"));
+                return Err(Error::from_hresult(E_FAIL));
+            }
             let key_sink = match runtime.service.bridge().to_key_sink() {
                 Ok(key_sink) => key_sink,
-                Err(_) => {
+                Err(error) => {
+                    crate::debug_log::log(&format!("to_key_sink failed: {error:?}"));
                     let _ = runtime.service.deactivate();
                     return Err(Error::from_hresult(E_FAIL));
                 }
@@ -124,21 +129,25 @@ impl ITfTextInputProcessor_Impl for TsfTextServiceCom_Impl {
 
         let keystroke: ITfKeystrokeMgr = match thread_mgr.cast() {
             Ok(keystroke) => keystroke,
-            Err(_) => {
+            Err(error) => {
+                crate::debug_log::log(&format!("cast keystroke failed: {error:?}"));
                 self.rollback_activation();
                 return Err(Error::from_hresult(E_FAIL));
             }
         };
-        let source: ITfSource = thread_mgr.cast().map_err(|_| {
+        let source: ITfSource = thread_mgr.cast().map_err(|error| {
+            crate::debug_log::log(&format!("cast source failed: {error:?}"));
             self.rollback_activation();
             Error::from_hresult(E_FAIL)
         })?;
         let sink_cookie = source
             .AdviseSink(&ITfThreadMgrEventSink::IID, &unknown)
-            .inspect_err(|_| {
+            .inspect_err(|error| {
+                crate::debug_log::log(&format!("AdviseSink failed: {error:?}"));
                 self.rollback_activation();
             })?;
         if let Err(error) = keystroke.AdviseKeyEventSink(tid, &key_sink, BOOL(1)) {
+            crate::debug_log::log(&format!("AdviseKeyEventSink failed: {error:?}"));
             let _ = source.UnadviseSink(sink_cookie);
             self.rollback_activation();
             return Err(error);
@@ -146,6 +155,10 @@ impl ITfTextInputProcessor_Impl for TsfTextServiceCom_Impl {
         self.runtime.borrow_mut().sink_cookie = Some(sink_cookie);
 
         let context = TsfTextServiceCom::current_top_context(&thread_mgr);
+        crate::debug_log::log(&format!(
+            "Activate advised tid={tid} cookie={sink_cookie} context={}",
+            context.is_some()
+        ));
         TsfTextServiceCom::apply_focus(&self.runtime, context);
         Ok(())
     }
@@ -198,6 +211,11 @@ impl ITfThreadMgrEventSink_Impl for TsfTextServiceCom_Impl {
                 .cloned()
                 .and_then(|document| document.GetTop().ok())
         };
+        crate::debug_log::log(&format!(
+            "OnSetFocus pdim_null={} context={}",
+            pdimfocus.is_null(),
+            context.is_some()
+        ));
         TsfTextServiceCom::apply_focus(&self.runtime, context);
         Ok(())
     }
@@ -208,6 +226,11 @@ impl ITfThreadMgrEventSink_Impl for TsfTextServiceCom_Impl {
         } else {
             ITfContext::from_raw_borrowed(&pic).cloned()
         };
+        crate::debug_log::log(&format!(
+            "OnPushContext pic_null={} context={}",
+            pic.is_null(),
+            context.is_some()
+        ));
         TsfTextServiceCom::apply_focus(&self.runtime, context);
         Ok(())
     }
@@ -217,6 +240,7 @@ impl ITfThreadMgrEventSink_Impl for TsfTextServiceCom_Impl {
         let context = thread_mgr
             .as_ref()
             .and_then(TsfTextServiceCom::current_top_context);
+        crate::debug_log::log(&format!("OnPopContext context={}", context.is_some()));
         TsfTextServiceCom::apply_focus(&self.runtime, context);
         Ok(())
     }

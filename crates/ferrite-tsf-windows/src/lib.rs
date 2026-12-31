@@ -2,6 +2,9 @@ use ferrite_tsf::KeyEvent;
 use ferrite_tsf_host::{DispatchResult, HostError, HostRuntime, TextServiceContext, TsfHost};
 
 #[cfg(all(windows, feature = "com"))]
+mod debug_log;
+
+#[cfg(all(windows, feature = "com"))]
 mod candidate_window;
 
 #[cfg(all(windows, feature = "com"))]

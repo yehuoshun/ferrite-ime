@@ -128,6 +128,10 @@ impl ITfKeyEventSink_Impl for ComTsfBridge_Impl {
         eaten: *mut BOOL,
     ) -> windows::core::Result<()> {
         let consumed = self.key_sink.borrow().on_test_key_down(wparam.0 as u16);
+        crate::debug_log::log(&format!(
+            "OnTestKeyDown vk=0x{:02X} consumed={consumed}",
+            wparam.0
+        ));
         if !eaten.is_null() {
             *eaten = BOOL(consumed as i32);
         }
@@ -160,13 +164,28 @@ impl ITfKeyEventSink_Impl for ComTsfBridge_Impl {
         eaten: *mut BOOL,
     ) -> windows::core::Result<()> {
         let mut sink = self.key_sink.borrow_mut();
-        if let Some(context) = ITfContext::from_raw_borrowed(&pic).cloned() {
+        let bound = if let Some(context) = ITfContext::from_raw_borrowed(&pic).cloned() {
             sink.host_mut().context_mut().bind_context(context);
-        }
+            true
+        } else {
+            false
+        };
         let consumed = match sink.on_key_down(wparam.0 as u16) {
-            Ok(result) => result.consumed,
-            Err(WindowsSinkError::UnsupportedVirtualKey) => false,
-            Err(error) => return Err(callback_error(error)),
+            Ok(result) => {
+                crate::debug_log::log(&format!(
+                    "OnKeyDown vk=0x{:02X} bound={bound} consumed={} effect={:?}",
+                    wparam.0, result.consumed, result.effect
+                ));
+                result.consumed
+            }
+            Err(WindowsSinkError::UnsupportedVirtualKey) => {
+                crate::debug_log::log(&format!("OnKeyDown vk=0x{:02X} unsupported", wparam.0));
+                false
+            }
+            Err(error) => {
+                crate::debug_log::log(&format!("OnKeyDown vk=0x{:02X} error={error:?}", wparam.0));
+                return Err(callback_error(error));
+            }
         };
         if !eaten.is_null() {
             *eaten = BOOL(consumed as i32);

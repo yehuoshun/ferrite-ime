@@ -179,8 +179,20 @@ impl TsfEditSessionContext {
         // SAFETY: `context` belongs to this service and the session edits only inside `DoEditSession`.
         let result = unsafe { context.RequestEditSession(thread_id, &session, flags) };
         match result {
-            Ok(hresult) => self.inner.borrow_mut().record(hresult.0),
-            Err(error) => self.inner.borrow_mut().record(error.code().0),
+            Ok(hresult) => {
+                crate::debug_log::log(&format!(
+                    "RequestEditSession ok tid={thread_id} flags=0x{:X} hr=0x{:08X}",
+                    flags.0, hresult.0 as u32
+                ));
+                self.inner.borrow_mut().record(hresult.0);
+            }
+            Err(error) => {
+                crate::debug_log::log(&format!(
+                    "RequestEditSession err tid={thread_id} flags=0x{:X} error={error:?}",
+                    flags.0
+                ));
+                self.inner.borrow_mut().record(error.code().0);
+            }
         }
     }
 }
@@ -193,6 +205,10 @@ impl TextServiceContext for TsfEditSessionContext {
         page: usize,
         page_count: usize,
     ) {
+        crate::debug_log::log(&format!(
+            "update_composition text={text:?} candidates={} page={page}/{page_count}",
+            candidates.len()
+        ));
         {
             let mut state = self.inner.borrow_mut();
             state.candidates.clear();

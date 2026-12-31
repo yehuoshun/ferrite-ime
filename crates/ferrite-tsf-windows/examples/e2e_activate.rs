@@ -23,6 +23,9 @@ use windows::Win32::UI::TextServices::{
     GUID_TFCAT_TIP_KEYBOARD, TF_INPUTPROCESSORPROFILE, TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE,
     TF_IPPMF_ENABLEPROFILE, TF_IPPMF_FORSESSION, TF_PROFILETYPE_INPUTPROCESSOR,
 };
+use windows::Win32::UI::WindowsAndMessaging::{
+    DispatchMessageW, PeekMessageW, TranslateMessage, MSG, PM_REMOVE,
+};
 
 const E2E_LANGID: u16 = 0x0409;
 
@@ -45,6 +48,28 @@ fn print_active_profile(manager: &ITfInputProcessorProfileMgr) {
         ),
         Err(error) => println!("GetActiveProfile failed: {error:?}"),
     }
+}
+
+fn pump_messages(duration: std::time::Duration) {
+    let deadline = std::time::Instant::now() + duration;
+    let mut msg = MSG::default();
+    while std::time::Instant::now() < deadline {
+        unsafe {
+            while PeekMessageW(&mut msg, None, 0, 0, PM_REMOVE).as_bool() {
+                let _ = TranslateMessage(&msg);
+                DispatchMessageW(&msg);
+            }
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+}
+
+fn is_active(manager: &ITfInputProcessorProfileMgr) -> bool {
+    let mut profile = TF_INPUTPROCESSORPROFILE::default();
+    if unsafe { manager.GetActiveProfile(&GUID_TFCAT_TIP_KEYBOARD, &mut profile) }.is_err() {
+        return false;
+    }
+    profile.clsid == TEXT_SERVICE_CLSID && (profile.dwFlags & 1) != 0
 }
 
 fn open_manager() -> (ITfInputProcessorProfiles, ITfInputProcessorProfileMgr) {
@@ -81,6 +106,7 @@ fn activate(manager: &ITfInputProcessorProfileMgr, langid: u16, label: &str, hkl
 
 fn main() {
     let cleanup = env::args().any(|arg| arg == "cleanup");
+    let status = env::args().any(|arg| arg == "status");
     let (profiles, manager) = open_manager();
     if cleanup {
         let result = unsafe {
@@ -93,6 +119,15 @@ fn main() {
         };
         println!("UnregisterProfile en-US test profile: {result:?}");
         return;
+    }
+    if status {
+        print_active_profile(&manager);
+        if is_active(&manager) {
+            println!("ferrite profile is active");
+            return;
+        }
+        println!("ferrite profile is NOT active");
+        process::exit(1);
     }
     let thread_hkl = unsafe { GetKeyboardLayout(0) };
     println!("thread keyboard layout: {}", hkl_text(thread_hkl));
@@ -107,8 +142,9 @@ fn main() {
         "zh-CN product profile",
         HKL(ptr::null_mut()),
     ) {
+        pump_messages(std::time::Duration::from_secs(3));
         print_active_profile(&manager);
-        println!("activated ferrite profile");
+        println!("activated ferrite profile active={}", is_active(&manager));
         return;
     }
     println!("zh-CN profile not activatable here; registering en-US test profile");
@@ -151,6 +187,14 @@ fn main() {
         )
     };
     println!("ActivateLanguageProfile en-US: {language:?}");
+    let default_result = unsafe {
+        profiles.SetDefaultLanguageProfile(
+            E2E_LANGID,
+            &TEXT_SERVICE_CLSID,
+            &TEXT_SERVICE_PROFILE_GUID,
+        )
+    };
+    println!("SetDefaultLanguageProfile en-US: {default_result:?}");
     let mut profile = TF_INPUTPROCESSORPROFILE::default();
     let queried = unsafe {
         manager.GetProfile(
@@ -192,5 +236,7 @@ fn main() {
         Ok(_) => println!("CoCreateInstance(ferrite TIP)=Ok"),
         Err(error) => println!("CoCreateInstance(ferrite TIP)=Err({error:?})"),
     }
-    println!("activated ferrite profile");
+    pump_messages(std::time::Duration::from_secs(3));
+    print_active_profile(&manager);
+    println!("activated ferrite profile active={}", is_active(&manager));
 }

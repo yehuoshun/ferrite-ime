@@ -79,8 +79,13 @@ jobs:
           '@ | Set-Content -Path $hostScript -Encoding utf8
 
             $env:FERRITE_DEBUG_LOG = $log
-            Write-Output 'waiting 75s for TSF profile catalog convergence'
-            Start-Sleep -Seconds 75
+            $active = $false
+            for ($i = 0; $i -lt 18; $i++) {
+              Start-Sleep -Seconds 10
+              & $activate status 2>&1 | ForEach-Object { Write-Output $_ }
+              if ($LASTEXITCODE -eq 0) { $active = $true; break }
+            }
+            Write-Output "ACTIVE=$active"
             Get-Process ctfmon -ErrorAction SilentlyContinue | ForEach-Object { Write-Output "CTFMON_AFTER_WAIT pid=$($_.Id) session=$($_.SessionId)" }
             Write-Output 'launching fresh STA host process'
             & pwsh -NoProfile -STA -File $hostScript 2>&1 | ForEach-Object { Write-Output $_ }

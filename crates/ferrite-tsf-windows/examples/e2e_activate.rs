@@ -7,7 +7,7 @@
 #![cfg(all(windows, feature = "com"))]
 #![allow(unsafe_code)]
 
-use std::{env, process};
+use std::{env, process, ptr};
 
 use ferrite_tsf_windows::{
     TEXT_SERVICE_CLSID, TEXT_SERVICE_DESCRIPTION, TEXT_SERVICE_LANGID, TEXT_SERVICE_PROFILE_GUID,
@@ -105,7 +105,7 @@ fn main() {
         &manager,
         TEXT_SERVICE_LANGID,
         "zh-CN product profile",
-        thread_hkl,
+        HKL(ptr::null_mut()),
     ) {
         print_active_profile(&manager);
         println!("activated ferrite profile");
@@ -125,7 +125,7 @@ fn main() {
             description_slice,
             &[],
             0,
-            thread_hkl,
+            HKL(ptr::null_mut()),
             0,
             BOOL(1),
             0,
@@ -158,7 +158,7 @@ fn main() {
             E2E_LANGID,
             &TEXT_SERVICE_CLSID,
             &TEXT_SERVICE_PROFILE_GUID,
-            thread_hkl,
+            HKL(ptr::null_mut()),
             &mut profile,
         )
     };
@@ -173,9 +173,24 @@ fn main() {
             "diff"
         }
     );
-    if !activate(&manager, E2E_LANGID, "en-US test profile", thread_hkl) {
+    if !activate(
+        &manager,
+        E2E_LANGID,
+        "en-US test profile",
+        HKL(ptr::null_mut()),
+    ) {
         process::exit(1);
     }
     print_active_profile(&manager);
+    match unsafe {
+        CoCreateInstance::<_, windows::core::IUnknown>(
+            &TEXT_SERVICE_CLSID,
+            None,
+            CLSCTX_INPROC_SERVER,
+        )
+    } {
+        Ok(_) => println!("CoCreateInstance(ferrite TIP)=Ok"),
+        Err(error) => println!("CoCreateInstance(ferrite TIP)=Err({error:?})"),
+    }
     println!("activated ferrite profile");
 }

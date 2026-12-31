@@ -132,7 +132,7 @@ fn key_up_is_not_consumed_but_validates_the_virtual_key() {
 #[test]
 fn space_and_arrows_commit_through_the_windows_sink() {
     let mut sink = focused_sink();
-    for virtual_key in [0x4e, 0x49, 0x48, 0x41, 0x4f] {
+    for virtual_key in [0x42, 0x45, 0x49, 0x4a, 0x49, 0x4e, 0x47] {
         sink.on_key_down(virtual_key).expect("letter is supported");
     }
     let moved = sink
@@ -141,7 +141,7 @@ fn space_and_arrows_commit_through_the_windows_sink() {
     assert_eq!(
         moved.effect,
         ferrite_tsf::AdapterEffect::UpdateComposition {
-            text: "nihao".to_owned(),
+            text: "beijing".to_owned(),
             candidates: moved_candidates(&moved.effect),
             page: 1,
             page_count: 1,
@@ -153,10 +153,10 @@ fn space_and_arrows_commit_through_the_windows_sink() {
         .expect("space commits while composing");
     assert_eq!(
         committed.effect,
-        ferrite_tsf::AdapterEffect::Commit("你号".to_owned())
+        ferrite_tsf::AdapterEffect::Commit("背景".to_owned())
     );
     assert!(sink.on_key_down(virtual_key::SPACE).is_ok());
-    assert_eq!(sink.host().context().committed, vec!["你号"]);
+    assert_eq!(sink.host().context().committed, vec!["背景"]);
     assert_eq!(
         sink.on_key_down(0x70),
         Err(WindowsSinkError::UnsupportedVirtualKey)
@@ -231,24 +231,24 @@ fn page_keys_switch_candidate_pages_through_the_windows_sink() {
     let mut sink = WindowsKeySink::new(FakeContext::default(), 1);
     sink.activate().expect("sink activates");
     sink.focus().expect("sink focuses");
-    for virtual_key in [0x4e, 0x49, 0x48, 0x41, 0x4f] {
+    for virtual_key in [0x42, 0x45, 0x49, 0x4a, 0x49, 0x4e, 0x47] {
         sink.on_key_down(virtual_key).expect("letter is supported");
     }
     assert_eq!(sink.host().context().page, 1);
-    assert_eq!(sink.host().context().page_count, 2);
+    assert_eq!(sink.host().context().page_count, 4);
     let paged = sink
         .on_key_down(virtual_key::PAGE_DOWN)
         .expect("page down is supported");
     assert_ne!(
         paged.effect,
-        ferrite_tsf::AdapterEffect::Commit("你好".to_owned())
+        ferrite_tsf::AdapterEffect::Commit("北京".to_owned())
     );
     assert_eq!(sink.host().context().page, 2);
     let result = sink
         .on_key_down(virtual_key::DIGIT_1)
         .expect("candidate digit is supported");
     match result.effect {
-        ferrite_tsf::AdapterEffect::Commit(text) => assert_ne!(text, "你好"),
+        ferrite_tsf::AdapterEffect::Commit(text) => assert_eq!(text, "背景"),
         other => panic!("expected a commit, got {other:?}"),
     }
 }

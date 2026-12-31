@@ -29,7 +29,7 @@ const VK_2: u8 = 0x32;
 pub(super) fn run_standard(hwnd: HWND, edit: HWND) {
     // Space commits the highlighted candidate.
     clear_edit(edit);
-    type_text("nihao");
+    type_text("beijing");
     pump(Duration::from_millis(500));
     println!(
         "HOST_CANDIDATE_WINDOW_VISIBLE={}",
@@ -45,7 +45,7 @@ pub(super) fn run_standard(hwnd: HWND, edit: HWND) {
 
     // Down arrow moves the highlight to the second candidate.
     clear_edit(edit);
-    type_text("nihao");
+    type_text("beijing");
     press_key(0x28);
     press_key(VK_SPACE);
     pump(Duration::from_millis(800));
@@ -53,7 +53,7 @@ pub(super) fn run_standard(hwnd: HWND, edit: HWND) {
 
     // Punctuation after a composition appends full-width punctuation.
     clear_edit(edit);
-    type_text("nihao");
+    type_text("beijing");
     press_key(0xbe);
     pump(Duration::from_millis(800));
     println!("HOST_TEXT_PUNCT={}", edit_text(edit));
@@ -65,14 +65,14 @@ pub(super) fn run_standard(hwnd: HWND, edit: HWND) {
 
     // Enter commits the highlighted candidate.
     clear_edit(edit);
-    type_text("nihao");
+    type_text("beijing");
     press_key(0x0d);
     pump(Duration::from_millis(800));
     println!("HOST_TEXT_ENTER={}", edit_text(edit));
 
     // Digit 2 selects the second candidate directly.
     clear_edit(edit);
-    type_text("nihao");
+    type_text("beijing");
     pump(Duration::from_millis(500));
     press_key(VK_2);
     pump(Duration::from_millis(800));
@@ -83,16 +83,16 @@ pub(super) fn run_standard(hwnd: HWND, edit: HWND) {
     press_key(VK_SHIFT);
     type_text("ab");
     press_key(VK_SHIFT);
-    type_text("nihao");
+    type_text("beijing");
     pump(Duration::from_millis(500));
     println!("HOST_SHIFT_CANDIDATES={}", candidate_window_visible());
     press_key(VK_SPACE);
     pump(Duration::from_millis(800));
     println!("HOST_TEXT_SHIFT={}", edit_text(edit));
 
-    // Backspace drops the trailing key and restores the `nihao` candidates.
+    // Backspace drops the trailing key and restores the `beijing` candidates.
     clear_edit(edit);
-    type_text("nihaoo");
+    type_text("beijingg");
     press_key(VK_BACKSPACE);
     pump(Duration::from_millis(300));
     press_key(VK_SPACE);
@@ -101,7 +101,7 @@ pub(super) fn run_standard(hwnd: HWND, edit: HWND) {
 
     // Escape clears the composition and hides the candidate window.
     clear_edit(edit);
-    type_text("nihao");
+    type_text("beijing");
     pump(Duration::from_millis(500));
     let before_escape = candidate_window_visible();
     press_key(VK_ESCAPE);
@@ -112,15 +112,24 @@ pub(super) fn run_standard(hwnd: HWND, edit: HWND) {
 
     // Clicking the second candidate commits it through the same key sink.
     clear_edit(edit);
-    type_text("nihao");
+    type_text("beijing");
     pump(Duration::from_millis(500));
     click_second_candidate();
     pump(Duration::from_millis(800));
     println!("HOST_TEXT_CLICK={}", edit_text(edit));
 
+    // A word from the real dictionary, independent of the old demo entry.
+    clear_edit(edit);
+    type_text("zhongguo");
+    pump(Duration::from_millis(500));
+    println!("HOST_NEW_WORD_CANDIDATES={}", candidate_window_visible());
+    press_key(VK_SPACE);
+    pump(Duration::from_millis(800));
+    println!("HOST_TEXT_NEW_WORD={}", edit_text(edit));
+
     // Losing focus to another window hides the candidate window.
     clear_edit(edit);
-    type_text("nihao");
+    type_text("beijing");
     pump(Duration::from_millis(500));
     let shown_before_blur = candidate_window_visible();
     let blur_target = create_blur_target();
@@ -143,11 +152,11 @@ pub(super) fn run_standard(hwnd: HWND, edit: HWND) {
     pump(Duration::from_millis(400));
 }
 
-/// Runs with `candidate_count=1` so `nihao` has two pages and page keys matter.
+/// Runs with `candidate_count=1` so `beijing` has multiple pages and page keys matter.
 pub(super) fn run_paged(edit: HWND) {
     // PageDown then PageUp returns to page 1; no candidate has been learned yet.
     clear_edit(edit);
-    type_text("nihao");
+    type_text("beijing");
     pump(Duration::from_millis(600));
     println!("HOST_PAGE_CANDIDATES={}", candidate_window_visible());
     press_key(VK_PAGE_DOWN);
@@ -158,7 +167,7 @@ pub(super) fn run_paged(edit: HWND) {
     println!("HOST_TEXT_PAGE_PREV={}", edit_text(edit));
 
     clear_edit(edit);
-    type_text("nihao");
+    type_text("beijing");
     pump(Duration::from_millis(500));
     press_key(VK_PAGE_DOWN);
     pump(Duration::from_millis(250));

@@ -2,6 +2,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use super::{Config, ConfigError, Shortcuts, Theme, DEFAULT_CANDIDATE_COUNT};
+use crate::paths::DICTIONARY_FILE_NAME;
 
 fn temp_dir(name: &str) -> PathBuf {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -19,6 +20,7 @@ fn defaults_cover_documented_values() {
     let config = Config::default();
     assert_eq!(config.candidate_count, DEFAULT_CANDIDATE_COUNT);
     assert_eq!(config.theme, Theme::System);
+    assert_eq!(config.dictionary_file, DICTIONARY_FILE_NAME);
     assert_eq!(config.shortcuts, Shortcuts::default());
     assert!(config.validate().is_ok());
 }
@@ -38,6 +40,7 @@ fn save_and_load_roundtrip() {
     let config = Config {
         candidate_count: 7,
         theme: Theme::Dark,
+        dictionary_file: "my-dict.tsv".to_owned(),
         shortcuts: Shortcuts {
             toggle_mode: "shift".to_owned(),
             prev_page: "pageup".to_owned(),
@@ -52,11 +55,12 @@ fn save_and_load_roundtrip() {
 #[test]
 fn parses_comments_and_custom_values() {
     let config = Config::from_text(
-        "# local config\nversion=1\ncandidate_count=9\ntheme=Light\nprev_page=comma\n",
+        "# local config\nversion=1\ncandidate_count=9\ntheme=Light\ndictionary_file=my-dict.tsv\nprev_page=comma\n",
     )
     .expect("config parses");
     assert_eq!(config.candidate_count, 9);
     assert_eq!(config.theme, Theme::Light);
+    assert_eq!(config.dictionary_file, "my-dict.tsv");
     assert_eq!(config.shortcuts.prev_page, "comma");
     assert_eq!(config.shortcuts.toggle_mode, "shift");
 }
@@ -73,6 +77,7 @@ fn rejects_invalid_text() {
         ("candidate_count\n", "line"),
         ("toggle_mode=\n", "shortcut"),
         ("prev_page=page up\n", "shortcut"),
+        ("dictionary_file=\n", "dictionary_file"),
     ];
     for (text, label) in cases {
         assert!(

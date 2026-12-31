@@ -34,11 +34,12 @@ Created / Registered / Focused / Suspended -> Shutdown
 
 `Commit` 会先提交文本，再清空组合；`ModeChanged` 在标记要求清空时同步清空预编辑文本。候选排序和学习仍完全由 `ferrite-core` 负责。
 
-## 运行时配置与学习数据
+## 运行时配置、词库与学习数据
 
-`TsfHost::new(context, candidate_limit)` 保持无持久化的轻量构造，供测试和嵌入式使用；`TsfHost::with_runtime(context, &HostRuntime)` 使用从数据目录加载的配置与学习数据：
+`TsfHost::new(context, candidate_limit)` 保持无持久化的轻量构造，供测试和嵌入式使用；`TsfHost::with_runtime(context, &HostRuntime)` 使用从数据目录加载的配置、词库与学习数据：
 
 - `candidate_count` 作为适配层候选上限，`theme` / `shortcuts` 通过 `TsfHost::config()` 暴露；
+- 内置基础词库与 `dictionary_file` 指向的用户词库（默认 `dictionary.tsv`）合并后注入 `Engine`，用户词库可新增或按更高权重覆盖词条；
 - `learning.tsv` 注入 `Engine`，每次选词成功后由宿主落盘；
 - 落盘失败记录在 `TsfHost::learning_error()`，不回滚已提交文本；运行时加载回退默认值时错误记录在 `TsfHost::runtime_warning()`。
 

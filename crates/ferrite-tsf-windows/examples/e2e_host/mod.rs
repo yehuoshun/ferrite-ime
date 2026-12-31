@@ -1,6 +1,6 @@
 //! CI-only foreground window host: activates the Ferrite TSF profile from the
 //! window's own UI thread (TSF requires the caller to share the foreground
-//! window's thread), types `nihao `, and reports whether the TIP was loaded.
+//! window's thread), types `beijing `, and reports whether the TIP was loaded.
 
 use std::{env, ptr, thread, time::Duration};
 

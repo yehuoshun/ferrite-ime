@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use ferrite_config::Config;
-use ferrite_core::{Dictionary, Engine};
+use ferrite_core::Engine;
 use ferrite_tsf::{AdapterEffect, CandidateItem, InputMode, KeyEvent, TsfAdapter};
 
 mod runtime;
@@ -86,7 +86,7 @@ impl<C: TextServiceContext> TsfHost<C> {
     /// 使用 `HostRuntime` 的配置与学习数据构建宿主。
     pub fn with_runtime(context: C, runtime: &HostRuntime) -> Self {
         let adapter = TsfAdapter::new(
-            Engine::with_learning(Dictionary::with_defaults(), runtime.learning().clone()),
+            Engine::with_learning(runtime.dictionary().clone(), runtime.learning().clone()),
             runtime.candidate_limit(),
         );
         Self {

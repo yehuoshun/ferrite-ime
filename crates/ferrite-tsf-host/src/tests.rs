@@ -154,10 +154,10 @@ fn host_forwards_page_metadata_after_page_down() {
     let mut host = TsfHost::new(FakeContext::default(), 1);
     host.register().expect("created hosts register");
     host.focus().expect("registered hosts focus");
-    type_text(&mut host, "nihao");
+    type_text(&mut host, "jinri");
     assert_eq!(host.context().page, 1);
     assert_eq!(host.context().page_count, 2);
-    assert_eq!(host.context().candidates[0].text, "你好");
+    assert_eq!(host.context().candidates[0].text, "今日");
 
     let result = host
         .handle_key(KeyEvent::PageDown)
@@ -165,6 +165,6 @@ fn host_forwards_page_metadata_after_page_down() {
     assert!(result.consumed);
     assert_eq!(host.context().page, 2);
     assert_eq!(host.context().page_count, 2);
-    assert_eq!(host.context().candidates[0].text, "你号");
+    assert_eq!(host.context().candidates[0].text, "近日");
     assert_eq!(host.context().candidates[0].index, 1);
 }

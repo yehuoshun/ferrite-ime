@@ -44,7 +44,7 @@
 
 ## 组合与宿主验证
 
-`edit_session/session.rs` 在建立组合时必须向 `ITfContextComposition::StartComposition` 传入非空 `ITfCompositionSink`（本地接口与相同 IID 的 `CompositionSink` 对象，再 cast 为 `windows` 导入类型）：该 API 文档虽把 sink 标为可选，但 Windows 实现传 NULL 会返回 `E_INVALIDARG`，导致组合串和候选窗都不出现。编辑框宿主里的端到端验证由 `.github/workflows/tsf-e2e.yml` 执行：CI 注册 TSF profile、启动带 EDIT 控件的前台宿主，用真实按键依次验证 `nihao`+空格→`你好`（并在提交前断言候选窗可见）、`nihao`+下方向键+空格→`你号`、`nihao`+数字键 `2`→`你号`、`nihao`+回车→`你好`、`nihao`+`.`→`你好。`、单独 `.`→`。`、`Shift` 切英文输入 `ab` 再切回中文得到 `ab你好`、`nihaoo`+`Backspace`+空格→`你好`、`nihao`+`Esc` 清空组合并隐藏候选窗、`candidate_count=1` 下 `PageDown`/`PageUp` 翻页选词、鼠标点击第二候选→`你号`、切到另一窗口失焦后候选窗隐藏，以及反注册后按键透传且 `HOST_DLL_LOADED=False`；断言 `HOST_DLL_LOADED`、`HOST_CANDIDATE_WINDOW_VISIBLE=True`、`HOST_TEXT_CLICK=你号` 以及上述各 `HOST_*` 输出，并检查调试日志中的 `StartComposition ok`。CI 无中文语言环境时临时注册并激活 en-US 测试 profile，结束时清理；日志以 artifact 形式上传。
+`edit_session/session.rs` 在建立组合时必须向 `ITfContextComposition::StartComposition` 传入非空 `ITfCompositionSink`（本地接口与相同 IID 的 `CompositionSink` 对象，再 cast 为 `windows` 导入类型）：该 API 文档虽把 sink 标为可选，但 Windows 实现传 NULL 会返回 `E_INVALIDARG`，导致组合串和候选窗都不出现。编辑框宿主里的端到端验证由 `.github/workflows/tsf-e2e.yml` 执行：CI 注册 TSF profile、启动带 EDIT 控件的前台宿主，用真实按键依次验证 `beijing`+空格→`北京`（并在提交前断言候选窗可见）、`beijing`+下方向键+空格→`背景`、`beijing`+数字键 `2`→`背景`、`beijing`+回车→`北京`、`beijing`+`.`→`北京。`、单独 `.`→`。`、`Shift` 切英文输入 `ab` 再切回中文得到 `ab北京`、`beijingg`+`Backspace`+空格→`北京`、`beijing`+`Esc` 清空组合并隐藏候选窗、`candidate_count=1` 下 `PageDown`/`PageUp` 翻页选词、鼠标点击第二候选→`背景`、`zhongguo`+空格→`中国`、切到另一窗口失焦后候选窗隐藏，以及反注册后按键透传且 `HOST_DLL_LOADED=False`；断言 `HOST_DLL_LOADED`、`HOST_CANDIDATE_WINDOW_VISIBLE=True`、`HOST_TEXT_CLICK=背景`、`HOST_TEXT_NEW_WORD=中国` 以及上述各 `HOST_*` 输出，并检查调试日志中的 `StartComposition ok`。CI 无中文语言环境时临时注册并激活 en-US 测试 profile，结束时清理；日志以 artifact 形式上传。
 
 ## 验证状态
 

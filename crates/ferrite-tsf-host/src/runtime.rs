@@ -2,14 +2,17 @@ use std::fmt;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use ferrite_config::{data_dir, learning_path, Config, ConfigError};
-use ferrite_core::LearningStore;
+use ferrite_config::{
+    data_dir, learning_path, resolve_dictionary_path, Config, ConfigError, DICTIONARY_FILE_NAME,
+};
+use ferrite_core::{Dictionary, DictionaryError, LearningStore};
 
-/// 加载本地配置或学习数据失败的原因。
+/// 加载本地配置、学习数据或词库失败的原因。
 #[derive(Debug)]
 pub enum RuntimeLoadError {
     Config(ConfigError),
     Learning(io::Error),
+    Dictionary(DictionaryError),
 }
 
 impl fmt::Display for RuntimeLoadError {
@@ -17,6 +20,7 @@ impl fmt::Display for RuntimeLoadError {
         match self {
             Self::Config(error) => write!(formatter, "加载配置失败: {error}"),
             Self::Learning(error) => write!(formatter, "加载学习数据失败: {error}"),
+            Self::Dictionary(error) => write!(formatter, "加载词库失败: {error}"),
         }
     }
 }
@@ -26,37 +30,45 @@ impl std::error::Error for RuntimeLoadError {
         match self {
             Self::Config(error) => Some(error),
             Self::Learning(error) => Some(error),
+            Self::Dictionary(error) => Some(error),
         }
     }
 }
 
-/// 从数据目录加载并交给 TSF 宿主的配置与学习数据。
+/// 从数据目录加载并交给 TSF 宿主的配置、学习数据与词库。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HostRuntime {
     config: Config,
     learning: LearningStore,
     learning_path: PathBuf,
+    dictionary: Dictionary,
+    dictionary_path: PathBuf,
     load_warning: Option<String>,
 }
 
 impl HostRuntime {
-    /// 严格加载 `dir` 中的 `config.conf` 与 `learning.tsv`。
+    /// 严格加载 `dir` 中的 `config.conf`、`learning.tsv` 与配置指定的词库。
     ///
-    /// 文件缺失时分别得到默认配置与空学习表；文件损坏时返回错误。
+    /// 文件缺失时分别得到默认配置、空学习表与内置词库；文件损坏时返回错误。
     pub fn load(dir: impl AsRef<Path>) -> Result<Self, RuntimeLoadError> {
         let dir = dir.as_ref();
         let config = Config::load(dir).map_err(RuntimeLoadError::Config)?;
         let learning_file = learning_path(dir);
         let learning = LearningStore::load(&learning_file).map_err(RuntimeLoadError::Learning)?;
+        let dictionary_path = resolve_dictionary_path(dir, &config.dictionary_file);
+        let dictionary = Dictionary::with_defaults_and_optional_file(Some(&dictionary_path))
+            .map_err(RuntimeLoadError::Dictionary)?;
         Ok(Self {
             config,
             learning,
             learning_path: learning_file,
+            dictionary,
+            dictionary_path,
             load_warning: None,
         })
     }
 
-    /// 加载 `dir` 中的运行时数据；配置文件损坏时回退默认配置，学习文件损坏时回退空学习表，
+    /// 加载 `dir` 中的运行时数据；损坏的配置、学习或词库分别回退默认值，
     /// 并把错误记录为警告，以免损坏的本地文件阻止文本服务激活或丢掉另一份正常数据。
     pub fn load_or_default(dir: impl AsRef<Path>) -> Self {
         let dir = dir.as_ref();
@@ -72,6 +84,15 @@ impl HostRuntime {
                 Some(RuntimeLoadError::Learning(error)),
             ),
         };
+        let dictionary_path = resolve_dictionary_path(dir, &config.dictionary_file);
+        let (dictionary, dictionary_error) =
+            match Dictionary::with_defaults_and_optional_file(Some(&dictionary_path)) {
+                Ok(dictionary) => (dictionary, None),
+                Err(error) => (
+                    Dictionary::with_defaults(),
+                    Some(RuntimeLoadError::Dictionary(error)),
+                ),
+            };
         let mut warnings = Vec::new();
         if let Some(error) = config_error {
             warnings.push(error.to_string());
@@ -79,11 +100,16 @@ impl HostRuntime {
         if let Some(error) = learning_error {
             warnings.push(error.to_string());
         }
+        if let Some(error) = dictionary_error {
+            warnings.push(error.to_string());
+        }
         let load_warning = (!warnings.is_empty()).then(|| warnings.join("；"));
         Self {
             config,
             learning,
             learning_path: learning_file,
+            dictionary,
+            dictionary_path,
             load_warning,
         }
     }
@@ -95,6 +121,8 @@ impl HostRuntime {
             config: Config::default(),
             learning: LearningStore::new(),
             learning_path: learning_path(dir),
+            dictionary: Dictionary::with_defaults(),
+            dictionary_path: resolve_dictionary_path(dir, DICTIONARY_FILE_NAME),
             load_warning: None,
         }
     }
@@ -118,6 +146,14 @@ impl HostRuntime {
 
     pub fn learning_path(&self) -> &Path {
         &self.learning_path
+    }
+
+    pub fn dictionary(&self) -> &Dictionary {
+        &self.dictionary
+    }
+
+    pub fn dictionary_path(&self) -> &Path {
+        &self.dictionary_path
     }
 
     /// 回退默认值时记录的错误说明；没有发生回退时为 `None`。

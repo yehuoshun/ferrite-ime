@@ -46,7 +46,7 @@ cargo +stable-x86_64-pc-windows-gnu build -p ferrite-tsf-windows --features com 
 .\scripts\unregister.ps1
 ```
 
-脚本提权后调用 `ferrite-ime-register.exe unregister`，随后输出 `status`。反注册只移除 TSF profile 与 HKCU COM 类注册，不删除安装文件、用户配置（`data_dir()` 下的 `config.conf`）或学习数据（`learning.tsv`）。
+脚本提权后调用 `ferrite-ime-register.exe unregister`，随后输出 `status`。反注册只移除 TSF profile 与 HKCU COM 类注册，不删除安装文件、用户配置（`data_dir()` 下的 `config.conf`）、学习数据（`learning.tsv`）或用户词库（`dictionary.tsv`）。
 
 ## 已验证 / 未验证边界
 

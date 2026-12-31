@@ -3,7 +3,7 @@ use std::fs;
 use std::io;
 use std::path::Path;
 
-use crate::paths::config_path;
+use crate::paths::{config_path, DICTIONARY_FILE_NAME};
 
 /// Default number of candidates shown per page.
 pub const DEFAULT_CANDIDATE_COUNT: usize = 5;
@@ -69,6 +69,7 @@ impl Default for Shortcuts {
 pub struct Config {
     pub candidate_count: usize,
     pub theme: Theme,
+    pub dictionary_file: String,
     pub shortcuts: Shortcuts,
 }
 
@@ -77,6 +78,7 @@ impl Default for Config {
         Self {
             candidate_count: DEFAULT_CANDIDATE_COUNT,
             theme: Theme::System,
+            dictionary_file: DICTIONARY_FILE_NAME.to_owned(),
             shortcuts: Shortcuts::default(),
         }
     }
@@ -176,6 +178,7 @@ impl Config {
                             reason: format!("expected light, dark or system, got {value:?}"),
                         })?;
                 }
+                "dictionary_file" => config.dictionary_file = value.to_owned(),
                 "toggle_mode" => config.shortcuts.toggle_mode = value.to_owned(),
                 "prev_page" => config.shortcuts.prev_page = value.to_owned(),
                 "next_page" => config.shortcuts.next_page = value.to_owned(),
@@ -193,9 +196,10 @@ impl Config {
     /// Serializes the configuration into the canonical text format.
     pub fn to_text(&self) -> String {
         format!(
-            "version=1\ncandidate_count={}\ntheme={}\ntoggle_mode={}\nprev_page={}\nnext_page={}\n",
+            "version=1\ncandidate_count={}\ntheme={}\ndictionary_file={}\ntoggle_mode={}\nprev_page={}\nnext_page={}\n",
             self.candidate_count,
             self.theme.as_str(),
+            self.dictionary_file,
             self.shortcuts.toggle_mode,
             self.shortcuts.prev_page,
             self.shortcuts.next_page,
@@ -216,7 +220,20 @@ impl Config {
         validate_shortcut("toggle_mode", &self.shortcuts.toggle_mode)?;
         validate_shortcut("prev_page", &self.shortcuts.prev_page)?;
         validate_shortcut("next_page", &self.shortcuts.next_page)?;
+        validate_dictionary_file(&self.dictionary_file)?;
         Ok(())
+    }
+}
+
+fn validate_dictionary_file(value: &str) -> Result<(), ConfigError> {
+    let valid = !value.is_empty() && value.len() <= 260 && !value.chars().any(char::is_control);
+    if valid {
+        Ok(())
+    } else {
+        Err(ConfigError::InvalidValue {
+            key: "dictionary_file".to_owned(),
+            reason: format!("expected 1-260 bytes without control characters, got {value:?}"),
+        })
     }
 }
 

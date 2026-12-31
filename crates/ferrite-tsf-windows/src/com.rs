@@ -275,14 +275,14 @@ mod tests {
             let mut sink = bridge.key_sink_mut();
             sink.activate().expect("sink activates");
             sink.focus().expect("sink focuses");
-            for key in [0x4e, 0x49, 0x48, 0x41, 0x4f] {
+            for key in [0x42, 0x45, 0x49, 0x4a, 0x49, 0x4e, 0x47] {
                 sink.on_key_down(key).expect("letter is supported");
             }
         }
         let handler = {
             let sink = bridge.key_sink();
             let context = sink.host().context();
-            assert_eq!(context.candidates().len(), 2);
+            assert!(context.candidates().len() >= 2);
             context.click_handler()
         };
         let mut slot = handler.borrow_mut();

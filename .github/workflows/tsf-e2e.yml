@@ -56,11 +56,11 @@ jobs:
             Write-Output "HOST_EXIT=$LASTEXITCODE"
             if (($hostOutput -join "`n") -notmatch 'HOST_DLL_LOADED=True') { throw 'ferrite TIP DLL not loaded in host process' }
             if (($hostOutput -join "`n") -notmatch 'HOST_CANDIDATE_WINDOW_VISIBLE=True') { throw 'candidate window was not visible while composing' }
-            if (($hostOutput -join "`n") -notmatch 'HOST_TEXT=你好') { throw 'space did not commit the highlighted candidate' }
-            if (($hostOutput -join "`n") -notmatch 'HOST_TEXT_ARROW=你号') { throw 'arrow selection did not commit the second candidate' }
-            if (($hostOutput -join "`n") -notmatch 'HOST_TEXT_PUNCT=你好。') { throw 'punctuation after composition did not commit as expected' }
+            if (($hostOutput -join "`n") -notmatch 'HOST_TEXT=北京') { throw 'space did not commit the highlighted candidate' }
+            if (($hostOutput -join "`n") -notmatch 'HOST_TEXT_ARROW=背景') { throw 'arrow selection did not commit the second candidate' }
+            if (($hostOutput -join "`n") -notmatch 'HOST_TEXT_PUNCT=北京。') { throw 'punctuation after composition did not commit as expected' }
             if (($hostOutput -join "`n") -notmatch 'HOST_TEXT_PUNCT_ONLY=。') { throw 'standalone punctuation did not commit as expected' }
-            if (($hostOutput -join "`n") -notmatch 'HOST_TEXT_ENTER=你好') { throw 'enter did not commit the highlighted candidate' }
+            if (($hostOutput -join "`n") -notmatch 'HOST_TEXT_ENTER=北京') { throw 'enter did not commit the highlighted candidate' }
             if (Test-Path $log) { Write-Output '--- ferrite-debug.log ---'; Get-Content $log } else { Write-Output 'NO_DEBUG_LOG' }
             if (-not (Test-Path $log)) { throw 'debug log not produced: TIP was not activated in host process' }
             if ((Get-Content $log -Raw) -notmatch 'StartComposition ok') { throw 'composition did not start in host process' }
@@ -68,15 +68,17 @@ jobs:
             $joined = $hostOutput -join "`n"
             if ($joined -notmatch 'HOST_RUN_MODE=standard') { throw 'standard host mode missing' }
             if ($joined -notmatch 'HOST_ACTIVE\[after-for-session\].*clsid_match=True') { throw 'ferrite profile was not active for the session' }
-            if ($joined -notmatch 'HOST_TEXT_DIGIT=你号') { throw 'digit selection did not commit the second candidate' }
+            if ($joined -notmatch 'HOST_TEXT_DIGIT=背景') { throw 'digit selection did not commit the second candidate' }
             if ($joined -notmatch 'HOST_SHIFT_CANDIDATES=True') { throw 'shift did not switch back to Chinese composition' }
-            if ($joined -notmatch 'HOST_TEXT_SHIFT=ab你好') { throw 'shift English/Chinese toggle produced wrong text' }
-            if ($joined -notmatch 'HOST_TEXT_BACKSPACE=你好') { throw 'backspace did not restore nihao candidates' }
+            if ($joined -notmatch 'HOST_TEXT_SHIFT=ab北京') { throw 'shift English/Chinese toggle produced wrong text' }
+            if ($joined -notmatch 'HOST_TEXT_BACKSPACE=北京') { throw 'backspace did not restore beijing candidates' }
             if ($joined -notmatch 'HOST_ESCAPE_VISIBLE_BEFORE=True') { throw 'candidate window was not visible before escape' }
             if ($joined -notmatch "HOST_TEXT_ESCAPE=`n") { throw 'escape did not clear the composition text' }
             if ($joined -notmatch 'HOST_ESCAPE_HIDDEN=True') { throw 'escape did not hide the candidate window' }
             if ($joined -notmatch 'HOST_CLICK_WINDOW_FOUND=True') { throw 'candidate window was not found for the click test' }
-            if ($joined -notmatch 'HOST_TEXT_CLICK=你号') { throw 'clicking the second candidate did not commit it' }
+            if ($joined -notmatch 'HOST_TEXT_CLICK=背景') { throw 'clicking the second candidate did not commit it' }
+            if ($joined -notmatch 'HOST_NEW_WORD_CANDIDATES=True') { throw 'real-dictionary word did not show candidates' }
+            if ($joined -notmatch 'HOST_TEXT_NEW_WORD=中国') { throw 'real-dictionary word did not commit 中国' }
             if ($joined -notmatch 'HOST_BLUR_VISIBLE_BEFORE=True') { throw 'candidate window was not visible before blur' }
             if ($joined -notmatch 'HOST_CANDIDATE_WINDOW_HIDDEN_ON_BLUR=True') { throw 'candidate window stayed visible after focus loss' }
 
@@ -94,8 +96,8 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw 'paged host exited non-zero' }
             if ($pagedJoined -notmatch 'HOST_RUN_MODE=paged') { throw 'paged host mode missing' }
             if ($pagedJoined -notmatch 'HOST_PAGE_CANDIDATES=True') { throw 'paged candidate window was not visible' }
-            if ($pagedJoined -notmatch 'HOST_TEXT_PAGE_NEXT=你号') { throw 'PageDown did not reach the second page' }
-            if ($pagedJoined -notmatch 'HOST_TEXT_PAGE_PREV=你好') { throw 'PageUp did not return to the first page' }
+            if ($pagedJoined -notmatch 'HOST_TEXT_PAGE_NEXT=背景') { throw 'PageDown did not reach the second page' }
+            if ($pagedJoined -notmatch 'HOST_TEXT_PAGE_PREV=北京') { throw 'PageUp did not return to the first page' }
             Remove-Item Env:FERRITE_IME_DATA_DIR -ErrorAction SilentlyContinue
             Remove-Item Env:FERRITE_E2E_PAGE_TESTS -ErrorAction SilentlyContinue
 

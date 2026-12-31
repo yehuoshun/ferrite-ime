@@ -26,7 +26,6 @@ jobs:
           $failed = $false
           $helper = $null
           $activate = $null
-          $hostScript = Join-Path $env:RUNNER_TEMP 'ferrite-host.ps1'
           try {
             $ErrorActionPreference = 'Stop'
             $helper = (Resolve-Path 'target\debug\ferrite-ime-register.exe').Path
@@ -44,40 +43,6 @@ jobs:
             Write-Output "ACTIVATE_EXIT=$LASTEXITCODE"
             if ($LASTEXITCODE -ne 0) { throw "activate failed: $LASTEXITCODE" }
 
-          @'
-          Add-Type -AssemblyName System.Windows.Forms
-          $form = New-Object System.Windows.Forms.Form
-          $form.Text = 'Ferrite E2E'
-          $form.Width = 480
-          $form.Height = 240
-          $form.TopMost = $true
-          $textBox = New-Object System.Windows.Forms.RichTextBox
-          $textBox.Dock = 'Fill'
-          $textBox.Multiline = $true
-          $form.Controls.Add($textBox)
-          $form.Show()
-          [System.Windows.Forms.Application]::DoEvents()
-          $form.Activate()
-          $textBox.Focus()
-          Start-Sleep -Milliseconds 1500
-          [System.Windows.Forms.Application]::DoEvents()
-          $mods = [System.Diagnostics.Process]::GetCurrentProcess().Modules | Where-Object { $_.ModuleName -like '*ferrite*' } | ForEach-Object { $_.FileName }
-          Write-Output "HOST_FOCUSED=$($textBox.Focused) CONTAINS_FOCUS=$($form.ContainsFocus) HANDLE=$($form.Handle) STA=$([System.Threading.Thread]::CurrentThread.GetApartmentState())"
-          Write-Output "HOST_MODULES_BEFORE=$($mods -join ';')"
-          foreach ($ch in 'nihao '.ToCharArray()) {
-            [System.Windows.Forms.SendKeys]::SendWait([string]$ch)
-            [System.Windows.Forms.Application]::DoEvents()
-            Start-Sleep -Milliseconds 150
-          }
-          Start-Sleep -Seconds 2
-          [System.Windows.Forms.Application]::DoEvents()
-          $mods = [System.Diagnostics.Process]::GetCurrentProcess().Modules | Where-Object { $_.ModuleName -like '*ferrite*' } | ForEach-Object { $_.FileName }
-          Write-Output "HOST_TEXT=$($textBox.Text)"
-          Write-Output "HOST_MODULES_AFTER=$($mods -join ';')"
-          Write-Output "HOST_FOCUSED_AFTER=$($textBox.Focused)"
-          $form.Close()
-          '@ | Set-Content -Path $hostScript -Encoding utf8
-
             $env:FERRITE_DEBUG_LOG = $log
             $active = $false
             for ($i = 0; $i -lt 18; $i++) {
@@ -87,9 +52,11 @@ jobs:
             }
             Write-Output "ACTIVE=$active"
             Get-Process ctfmon -ErrorAction SilentlyContinue | ForEach-Object { Write-Output "CTFMON_AFTER_WAIT pid=$($_.Id) session=$($_.SessionId)" }
-            Write-Output 'launching fresh STA host process'
-            & pwsh -NoProfile -STA -File $hostScript 2>&1 | ForEach-Object { Write-Output $_ }
+            Write-Output 'launching e2e_activate host'
+            $hostOutput = & $activate host 2>&1
+            $hostOutput | ForEach-Object { Write-Output $_ }
             Write-Output "HOST_EXIT=$LASTEXITCODE"
+            if (($hostOutput -join "`n") -notmatch 'HOST_DLL_LOADED=True') { throw 'ferrite TIP DLL not loaded in host process' }
             if (Test-Path $log) { Write-Output '--- ferrite-debug.log ---'; Get-Content $log } else { Write-Output 'NO_DEBUG_LOG' }
             if (-not (Test-Path $log)) { throw 'debug log not produced: TIP was not activated in host process' }
           } catch {

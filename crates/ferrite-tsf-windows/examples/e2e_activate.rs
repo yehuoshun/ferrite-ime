@@ -1,11 +1,9 @@
-//! CI-only helper: activates the registered Ferrite TSF profile for this logon session.
-//!
-//! GitHub's Windows runner only has the en-US language installed, so when the
-//! product's zh-CN profile cannot be activated this helper registers a
-//! test-only en-US profile under the same CLSID/profile GUID, activates it, and
-//! unregisters it via the `cleanup` argument. This is not shipped to users.
+//! CI-only helper: activates or hosts the registered Ferrite TSF profile.
 #![cfg(all(windows, feature = "com"))]
 #![allow(unsafe_code)]
+
+#[path = "e2e_host/mod.rs"]
+mod host;
 
 use std::{env, process, ptr};
 
@@ -161,7 +159,11 @@ fn activate(manager: &ITfInputProcessorProfileMgr, langid: u16, label: &str, hkl
 fn main() {
     let cleanup = env::args().any(|arg| arg == "cleanup");
     let status = env::args().any(|arg| arg == "status");
+    let host_mode = env::args().any(|arg| arg == "host");
     let (profiles, manager) = open_manager();
+    if host_mode {
+        process::exit(host::run());
+    }
     if cleanup {
         apply_layout(E2E_LANGID, ILOT_UNINSTALL, "en-US uninstall");
         let result = unsafe {

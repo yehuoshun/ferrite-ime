@@ -41,6 +41,10 @@
 
 候选窗口的平台无关布局/主题/命中模型在 `ferrite-tsf-host::candidate_window`，Windows GDI 非激活窗口在 `ferrite-tsf-windows::candidate_window`，由 `WindowPresenter` 接到 `TsfEditSessionContext` 的编辑会话。候选页位置优先取自 `ITfRange::GetTextExt` 的屏幕矩形，失败回退光标位置；鼠标点击命中候选后转成数字键事件复用按键链路选词。详见[候选窗口](candidate-window.md)。
 
+## 组合与宿主验证
+
+`edit_session/session.rs` 在建立组合时必须向 `ITfContextComposition::StartComposition` 传入非空 `ITfCompositionSink`（本地接口与相同 IID 的 `CompositionSink` 对象，再 cast 为 `windows` 导入类型）：该 API 文档虽把 sink 标为可选，但 Windows 实现传 NULL 会返回 `E_INVALIDARG`，导致组合串和候选窗都不出现。编辑框宿主里的端到端验证由 `.github/workflows/tsf-e2e.yml` 执行：CI 注册 TSF profile、启动带 EDIT 控件的前台宿主、用真实按键输入 `nihao1`，断言 `HOST_DLL_LOADED=True`、`HOST_TEXT=你好` 与调试日志中的 `StartComposition ok`。CI 无中文语言环境时临时注册并激活 en-US 测试 profile，结束时清理；日志以 artifact 形式上传。
+
 ## 验证状态
 
-已用 `cargo +stable-x86_64-pc-windows-gnu test --workspace --features ferrite-tsf-windows/com` 验证 GNU 工具链下全量单测通过（75 个），并构建 `ferrite_tsf_windows.dll` 检查导出；`cargo +stable-x86_64-pc-windows-msvc fmt --all` 保持格式一致。非管理员环境下已验证 `ferrite-ime-register check` / `register` / `unregister` 的预检失败提示（exit 1、不写 HKCU CLSID、不留下半注册状态）、缺失 DLL 的校验错误，以及两个 PowerShell 脚本的语法解析与缺文件错误分支（未触发 UAC）；管理员提权后的实际注册、TSF profile 写入与 `unregister` 尚未在本机验证。注意 `ITfKeystrokeMgr::AdviseKeyEventSink` 只接受 TSF 分配给文本服务的 client id，测试进程用 `ITfThreadMgr::Activate()` 得到的普通客户端 id 会被 Windows 以 `E_INVALIDARG` 拒绝，因此激活失败的路径已覆盖回滚，成功路径要在真实 TSF 宿主（已注册的 DLL）中验证。尚未在真实宿主窗口验证组合串显示、候选窗口定位与提交，也尚未提供 DLL 签名与安装包流程。
+已用 `cargo +stable-x86_64-pc-windows-gnu test --workspace --features ferrite-tsf-windows/com` 验证 GNU 工具链下全量单测通过（75 个），并构建 `ferrite_tsf_windows.dll` 检查导出；`cargo +stable-x86_64-pc-windows-msvc fmt --all` 保持格式一致。GitHub Actions `tsf-e2e.yml` 已在 `windows-latest` 上完成真实宿主验证（见上节）；本地已用管理员权限验证 `ferrite-ime-register check` / `register` / `unregister`、TSF profile 写入与回滚路径。注意 `ITfKeystrokeMgr::AdviseKeyEventSink` 只接受 TSF 分配给文本服务的 client id，测试进程用 `ITfThreadMgr::Activate()` 得到的普通客户端 id 会被 Windows 以 `E_INVALIDARG` 拒绝，因此激活失败的路径已覆盖回滚，成功路径要在真实 TSF 宿主（已注册的 DLL）中验证；候选窗的可见性、屏幕定位与鼠标点击尚未做真实桌面人工验收，也尚未提供 DLL 签名与安装包流程。

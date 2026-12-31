@@ -108,6 +108,20 @@ pub unsafe trait ITfKeyEventSink: IUnknown {
     ) -> windows::core::Result<()>;
 }
 
+/// Local declaration of the TSF `ITfCompositionSink` vtable.
+///
+/// Passed to `ITfContextComposition::StartComposition`; the TSF implementation
+/// rejects a NULL sink with `E_INVALIDARG` even though the documentation marks
+/// it optional.
+#[windows::core::interface("a781718c-579a-4b15-a280-32b8577acc5e")]
+pub unsafe trait ITfCompositionSink: IUnknown {
+    unsafe fn OnCompositionTerminated(
+        &self,
+        ecwrite: u32,
+        pcomposition: *mut c_void,
+    ) -> windows::core::Result<()>;
+}
+
 /// Format a GUID as a registry key name, including braces.
 pub fn guid_to_registry_string(guid: &GUID) -> String {
     let tail = guid.data4;

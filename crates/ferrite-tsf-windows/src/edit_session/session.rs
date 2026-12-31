@@ -4,15 +4,17 @@
 //! Edit-session COM object and the action planning it executes.
 
 use std::cell::RefCell;
+use std::ffi::c_void;
 use std::rc::Rc;
 
 use windows::core::{Error, Interface};
 use windows::Win32::UI::TextServices::{
-    ITfCompositionSink, ITfContext, ITfContextComposition, ITfRange, TF_DEFAULT_SELECTION,
-    TF_E_DISCONNECTED, TF_SELECTION,
+    ITfCompositionSink as TfCompositionSink, ITfContext, ITfContextComposition, ITfRange,
+    TF_DEFAULT_SELECTION, TF_E_DISCONNECTED, TF_SELECTION,
 };
 
 use crate::candidate_window::{anchor_for_range, cursor_anchor};
+use crate::tsf_bindings::{ITfCompositionSink, ITfCompositionSink_Impl};
 
 use super::Inner;
 
@@ -59,6 +61,21 @@ pub(super) fn to_utf16(text: &str) -> Vec<u16> {
     text.encode_utf16().collect()
 }
 
+/// Minimal `ITfCompositionSink` implementation passed to `StartComposition`.
+#[windows::core::implement(ITfCompositionSink)]
+struct CompositionSink;
+
+impl ITfCompositionSink_Impl for CompositionSink_Impl {
+    unsafe fn OnCompositionTerminated(
+        &self,
+        ecwrite: u32,
+        _pcomposition: *mut c_void,
+    ) -> windows::core::Result<()> {
+        crate::debug_log::log(&format!("OnCompositionTerminated ec={ecwrite}"));
+        Ok(())
+    }
+}
+
 fn disconnected() -> Error {
     Error::from_hresult(TF_E_DISCONNECTED)
 }
@@ -100,11 +117,16 @@ impl TextEditSession {
                             return Err(error);
                         }
                     };
-                    let composition = match context_composition.StartComposition(
-                        ec,
-                        &range,
-                        None::<&ITfCompositionSink>,
-                    ) {
+                    let local_sink: ITfCompositionSink = CompositionSink.into();
+                    let sink: TfCompositionSink = match local_sink.cast() {
+                        Ok(sink) => sink,
+                        Err(error) => {
+                            crate::debug_log::log(&format!("sink.cast failed: {error:?}"));
+                            return Err(error);
+                        }
+                    };
+                    let composition = match context_composition.StartComposition(ec, &range, &sink)
+                    {
                         Ok(composition) => composition,
                         Err(error) => {
                             crate::debug_log::log(&format!("StartComposition failed: {error:?}"));

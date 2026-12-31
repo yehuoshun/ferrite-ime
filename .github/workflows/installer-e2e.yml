@@ -1,0 +1,95 @@
+name: Installer E2E
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installer-e2e:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build installer and text service
+        run: cargo build -p ferrite-installer -p ferrite-tsf-windows --features ferrite-tsf-windows/com --bins
+      - name: Stage release-style package directory
+        shell: pwsh
+        run: |
+          $package = Join-Path $env:RUNNER_TEMP 'ferrite-package'
+          New-Item -ItemType Directory -Force -Path $package | Out-Null
+          foreach ($name in @('ferrite_tsf_windows.dll', 'ferrite-ime-register.exe', 'ferrite-ime-install.exe')) {
+            Copy-Item "target\debug\$name" $package
+          }
+          Copy-Item README.md, README_EN.md $package
+          Copy-Item crates\ferrite-core\assets\licenses (Join-Path $package 'licenses') -Recurse
+          Get-ChildItem $package -Recurse | Select-Object -ExpandProperty FullName
+      - name: Install, register, uninstall, purge
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = Join-Path $env:RUNNER_TEMP 'ferrite-package'
+          $installDir = Join-Path $env:RUNNER_TEMP 'ferrite-install'
+          $dataDir = Join-Path $env:RUNNER_TEMP 'ferrite-user-data'
+          New-Item -ItemType Directory -Force -Path $installDir, $dataDir | Out-Null
+          Set-Content -Path (Join-Path $dataDir 'config.conf') -Value "version=1`n" -Encoding utf8NoBOM
+          Set-Content -Path (Join-Path $dataDir 'learning.tsv') -Value "beijing`t北京`t3`n" -Encoding utf8NoBOM
+          Set-Content -Path (Join-Path $dataDir 'dictionary.tsv') -Value "nihao`t测试用`t1`n" -Encoding utf8NoBOM
+          $env:FERRITE_IME_INSTALL_DIR = $installDir
+          $env:FERRITE_IME_DATA_DIR = $dataDir
+          $installer = (Resolve-Path 'target\debug\ferrite-ime-install.exe').Path
+
+          # install: payload + manifest land in the install dir.
+          & $installer install $package $installDir
+          if ($LASTEXITCODE -ne 0) { throw 'install failed' }
+          foreach ($name in @('ferrite_tsf_windows.dll', 'ferrite-ime-register.exe', 'README.md', 'install-manifest.txt', 'licenses\jieba-LICENSE.txt')) {
+            if (-not (Test-Path (Join-Path $installDir $name))) { throw "missing installed file: $name" }
+          }
+
+          # status: installed and manifest version reported.
+          $statusOutput = & $installer status $installDir
+          $statusOutput | ForEach-Object { Write-Output $_ }
+          $joined = $statusOutput -join "`n"
+          if ($joined -notmatch 'installed: true') { throw 'status did not report installation' }
+          if ($joined -notmatch 'manifest version: 0\.1\.0') { throw 'status did not report manifest version' }
+
+          # register: TSF text service points at the installed DLL.
+          $register = (Resolve-Path 'target\debug\ferrite-ime-register.exe').Path
+          & $register register (Join-Path $installDir 'ferrite_tsf_windows.dll')
+          if ($LASTEXITCODE -ne 0) { throw 'register failed' }
+          $statusOutput = & $installer status $installDir
+          $statusOutput | ForEach-Object { Write-Output $_ }
+          $joined = $statusOutput -join "`n"
+          if ($joined -notmatch [regex]::Escape((Join-Path $installDir 'ferrite_tsf_windows.dll'))) { throw 'status did not report the installed DLL as registered' }
+
+          # uninstall: files and manifest gone, user data untouched.
+          & $installer uninstall $installDir
+          if ($LASTEXITCODE -ne 0) { throw 'uninstall failed' }
+          if (Test-Path (Join-Path $installDir 'install-manifest.txt')) { throw 'manifest survived uninstall' }
+          if (Test-Path (Join-Path $installDir 'ferrite_tsf_windows.dll')) { throw 'DLL survived uninstall' }
+          foreach ($name in @('config.conf', 'learning.tsv', 'dictionary.tsv')) {
+            if (-not (Test-Path (Join-Path $dataDir $name))) { throw "user data was deleted by uninstall: $name" }
+          }
+
+          # register again then unregister so the runner ends in a clean state.
+          & $register register (Join-Path $installDir 'ferrite_tsf_windows.dll')
+          & $register unregister
+          if ($LASTEXITCODE -ne 0) { throw 'unregister failed' }
+          & $register status
+          if ($LASTEXITCODE -eq 0) { throw 'text service still registered after unregister' }
+
+          # purge-data: dry run lists files without deleting, --yes deletes them.
+          & $installer purge-data --data-dir $dataDir
+          if ($LASTEXITCODE -ne 2) { throw 'purge-data dry run did not exit 2' }
+          foreach ($name in @('config.conf', 'learning.tsv', 'dictionary.tsv')) {
+            if (-not (Test-Path (Join-Path $dataDir $name))) { throw "dry run deleted user data: $name" }
+          }
+          & $installer purge-data --data-dir $dataDir --yes
+          if ($LASTEXITCODE -ne 0) { throw 'purge-data --yes failed' }
+          foreach ($name in @('config.conf', 'learning.tsv', 'dictionary.tsv')) {
+            if (Test-Path (Join-Path $dataDir $name)) { throw "purge-data left user data behind: $name" }
+          }
+          Write-Output 'INSTALLER_E2E_OK'

@@ -1,0 +1,66 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build release binaries
+        run: cargo build --release -p ferrite-installer -p ferrite-tsf-windows --features ferrite-tsf-windows/com --bins
+      - name: Assemble release package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = if ($env:GITHUB_REF -like 'refs/tags/*') { $env:GITHUB_REF -replace 'refs/tags/', '' } else { 'dev' }
+          $package = Join-Path $env:RUNNER_TEMP 'ferrite-package'
+          New-Item -ItemType Directory -Force -Path $package | Out-Null
+          foreach ($name in @('ferrite_tsf_windows.dll', 'ferrite-ime-register.exe', 'ferrite-ime-install.exe')) {
+            Copy-Item "target\release\$name" $package
+          }
+          Copy-Item README.md, README_EN.md, REQUIREMENTS.md $package
+          Copy-Item crates\ferrite-core\assets\licenses (Join-Path $package 'licenses') -Recurse
+          New-Item -ItemType Directory -Force -Path (Join-Path $package 'scripts') | Out-Null
+          Copy-Item scripts\*.ps1 (Join-Path $package 'scripts')
+          Get-ChildItem $package -Recurse | Select-Object -ExpandProperty FullName
+          $zip = Join-Path $env:RUNNER_TEMP "ferrite-ime-$tag-windows-x64.zip"
+          Compress-Archive -Path "$package\*" -DestinationPath $zip
+          $hash = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower()
+          "$hash  $(Split-Path -Leaf $zip)" | Set-Content -Path "$zip.sha256" -Encoding utf8NoBOM
+          Write-Output "ZIP=$zip"
+          Write-Output "SHA256=$hash"
+          Write-Output "TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Write-Output "ZIP_PATH=$zip" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ferrite-ime-windows-x64
+          path: |
+            ${{ env.ZIP_PATH }}
+            ${{ env.ZIP_PATH }}.sha256
+          if-no-files-found: error
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ env.ZIP_PATH }}
+            ${{ env.ZIP_PATH }}.sha256
+          body: |
+            Ferrite IM Windows x64 测试包。
+
+            安装：解压后在管理员 PowerShell 运行 `scripts\install.ps1`。
+            卸载：管理员 PowerShell 运行 `scripts\uninstall.ps1`（保留用户数据）。
+            校验：`certutil -hashfile ferrite-ime-windows-x64.zip SHA256` 对比 `.sha256` 文件。
+
+            未做代码签名，首次运行 SmartScreen 可能提示；输入法服务 DLL 不随包激活，需执行安装脚本注册后生效。
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

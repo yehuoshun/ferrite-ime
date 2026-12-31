@@ -1,0 +1,20 @@
+[package]
+name = "ferrite-installer"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Install, uninstall, status and data-purge entry points for Ferrite IM"
+
+[[bin]]
+name = "ferrite-ime-install"
+path = "src/bin/ferrite-ime-install.rs"
+
+[dependencies]
+ferrite-config = { path = "../ferrite-config" }
+
+[target.'cfg(windows)'.dependencies]
+ferrite-tsf-windows = { path = "../ferrite-tsf-windows", features = ["com"] }
+
+[lints]
+workspace = true

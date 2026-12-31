@@ -5,6 +5,7 @@ members = [
     "crates/ferrite-tsf",
     "crates/ferrite-tsf-host",
     "crates/ferrite-tsf-windows",
+    "crates/ferrite-installer",
 ]
 resolver = "2"
 

@@ -14,6 +14,11 @@ name = "ferrite-ime-register"
 path = "src/bin/ferrite-ime-register.rs"
 required-features = ["com"]
 
+[[example]]
+name = "e2e_activate"
+path = "examples/e2e_activate.rs"
+required-features = ["com"]
+
 [features]
 default = []
 com = ["dep:windows", "dep:windows-core"]

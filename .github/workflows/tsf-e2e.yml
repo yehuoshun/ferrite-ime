@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - name: Build text service and registration helper
-        run: cargo build -p ferrite-tsf-windows --features com --bins --lib
+        run: cargo build -p ferrite-tsf-windows --features com --bins --lib --examples
       - name: Run real-host smoke test
         shell: pwsh
         run: |
@@ -34,6 +34,10 @@ jobs:
             & $helper register $dll
             Write-Output "REGISTER_EXIT=$LASTEXITCODE"
             if ($LASTEXITCODE -ne 0) { throw "register failed: $LASTEXITCODE" }
+            $activate = (Resolve-Path 'target\debug\examples\e2e_activate.exe').Path
+            & $activate
+            Write-Output "ACTIVATE_EXIT=$LASTEXITCODE"
+            if ($LASTEXITCODE -ne 0) { throw "activate failed: $LASTEXITCODE" }
             Add-Type @'
           using System;
           using System.Runtime.InteropServices;

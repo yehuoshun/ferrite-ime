@@ -32,7 +32,7 @@ cargo +stable-x86_64-pc-windows-gnu build -p ferrite-tsf-windows --features com 
 
 参数：`-DllPath` 指定 DLL，`-HelperPath` 指定 `ferrite-ime-register.exe`；缺省从 `target\debug` 取。提权后脚本调用 `ferrite-ime-register.exe register <dll>`。
 
-注册步骤写入 `HKCU\Software\Classes\CLSID\{8F3C2B7A-4D56-4E2F-9A1B-6C7D8E9F0A1B}\InprocServer32`，并通过 `ITfInputProcessorProfiles::Register` + `ITfInputProcessorProfileMgr::RegisterProfile` 写 HKLM TSF profile。若 profile 注册失败，命令会回滚已写入的 COM 类并提示“已回滚本次写入的 COM 类注册，未留下半注册状态”。
+注册步骤写入 `HKCU\Software\Classes\CLSID\{8F3C2B7A-4D56-4E2F-9A1B-6C7D8E9F0A1B}\InprocServer32`，调用 `ITfInputProcessorProfiles::Register` + `ITfCategoryMgr::RegisterCategory` 注册 5 个 TIP 分类（含 `GUID_TFCAT_CATEGORY_OF_TIP` → `GUID_TFCAT_TIP_KEYBOARD`、`GUID_TFCAT_TIP_KEYBOARD` → CLSID 及 3 个能力分类），再用 `ITfInputProcessorProfileMgr::RegisterProfile` 与 `EnableLanguageProfile` 注册并启用简体中文全拼 profile；最后尽力调用 `input.dll` 的 `InstallLayoutOrTip`（运行时经 `LoadLibraryW` / `GetProcAddress` 动态加载——Windows SDK 没有 `input.lib` 导入库）把输入法加入当前用户输入法列表，失败不阻断注册。若 profile 注册失败，命令会回滚分类、profile 与已写入的 COM 类并提示“已回滚本次写入的 COM 类注册，未留下半注册状态”。
 
 完成后检查状态：
 

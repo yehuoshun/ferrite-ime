@@ -12,11 +12,12 @@ use std::{env, process, ptr};
 use ferrite_tsf_windows::{
     TEXT_SERVICE_CLSID, TEXT_SERVICE_DESCRIPTION, TEXT_SERVICE_LANGID, TEXT_SERVICE_PROFILE_GUID,
 };
-use windows::core::Interface;
+use windows::core::{Interface, PCSTR, PCWSTR};
 use windows::Win32::Foundation::BOOL;
 use windows::Win32::System::Com::{
     CoCreateInstance, CoInitializeEx, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED,
 };
+use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetKeyboardLayout, HKL};
 use windows::Win32::UI::TextServices::{
     CLSID_TF_InputProcessorProfiles, ITfInputProcessorProfileMgr, ITfInputProcessorProfiles,
@@ -30,9 +31,17 @@ use windows::Win32::UI::WindowsAndMessaging::{
 const E2E_LANGID: u16 = 0x0409;
 const ILOT_UNINSTALL: u32 = 0x1;
 
-#[link(name = "input")]
-extern "system" {
-    fn InstallLayoutOrTip(psz: *const u16, flags: u32) -> BOOL;
+type InstallLayoutOrTipFn = unsafe extern "system" fn(*const u16, u32) -> BOOL;
+
+fn install_layout_or_tip(psz: *const u16, flags: u32) -> Option<BOOL> {
+    let library = "input.dll\0".encode_utf16().collect::<Vec<u16>>();
+    unsafe {
+        let module = LoadLibraryW(PCWSTR(library.as_ptr())).ok()?;
+        let pointer = GetProcAddress(module, PCSTR(c"InstallLayoutOrTip".as_ptr().cast()))?;
+        // SAFETY: `InstallLayoutOrTip` has the C signature `BOOL(LPCWSTR, DWORD)`.
+        let function: InstallLayoutOrTipFn = std::mem::transmute(pointer);
+        Some(function(psz, flags))
+    }
 }
 
 fn layout_or_tip_string(langid: u16) -> Vec<u16> {
@@ -65,11 +74,13 @@ fn layout_or_tip_string(langid: u16) -> Vec<u16> {
 
 fn apply_layout(langid: u16, flags: u32, label: &str) {
     let wide = layout_or_tip_string(langid);
-    let ok = unsafe { InstallLayoutOrTip(wide.as_ptr(), flags) };
-    println!(
-        "InstallLayoutOrTip {label} flags=0x{flags:X}: ok={}",
-        ok.as_bool()
-    );
+    match install_layout_or_tip(wide.as_ptr(), flags) {
+        Some(ok) => println!(
+            "InstallLayoutOrTip {label} flags=0x{flags:X}: ok={}",
+            ok.as_bool()
+        ),
+        None => println!("InstallLayoutOrTip {label} flags=0x{flags:X}: unavailable"),
+    }
 }
 
 fn hkl_text(hkl: HKL) -> String {

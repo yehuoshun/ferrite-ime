@@ -1,7 +1,8 @@
 #![cfg(all(windows, feature = "com"))]
 
-use windows::core::{Error, GUID, PCWSTR};
+use windows::core::{Error, GUID, PCSTR, PCWSTR};
 use windows::Win32::Foundation::BOOL;
+use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
 use windows::Win32::UI::Input::KeyboardAndMouse::HKL;
 use windows::Win32::UI::TextServices::{
     CLSID_TF_CategoryMgr, CLSID_TF_InputProcessorProfiles, ITfCategoryMgr,
@@ -16,13 +17,20 @@ use crate::tsf_bindings::{
     TEXT_SERVICE_PROFILE_GUID,
 };
 
-#[link(name = "input")]
-extern "system" {
-    #[link_name = "InstallLayoutOrTip"]
-    fn install_layout_or_tip(psz: PCWSTR, dw_flags: u32) -> BOOL;
-}
+type InstallLayoutOrTipFn = unsafe extern "system" fn(PCWSTR, u32) -> BOOL;
 
 const ILOT_UNINSTALL: u32 = 0x1;
+
+fn install_layout_or_tip(layout: &[u16], flags: u32) -> Result<BOOL, String> {
+    let library = "input.dll\0".encode_utf16().collect::<Vec<u16>>();
+    let module = unsafe { LoadLibraryW(PCWSTR(library.as_ptr())) }
+        .map_err(|error| format!("LoadLibraryW(input.dll): {error}"))?;
+    let pointer = unsafe { GetProcAddress(module, PCSTR(c"InstallLayoutOrTip".as_ptr().cast())) }
+        .ok_or_else(|| "GetProcAddress(input.dll!InstallLayoutOrTip)".to_string())?;
+    // SAFETY: `InstallLayoutOrTip` has the C signature `BOOL(LPCWSTR, DWORD)`.
+    let function: InstallLayoutOrTipFn = unsafe { std::mem::transmute(pointer) };
+    Ok(unsafe { function(PCWSTR(layout.as_ptr()), flags) })
+}
 
 const TIP_CATEGORIES: [(GUID, GUID); 5] = [
     (GUID_TFCAT_CATEGORY_OF_TIP, GUID_TFCAT_TIP_KEYBOARD),
@@ -45,8 +53,9 @@ fn layout_or_tip_string(langid: u16) -> Vec<u16> {
 }
 
 fn apply_layout_or_tip(langid: u16, flags: u32) -> Result<(), RegistrationError> {
-    let wide = layout_or_tip_string(langid);
-    let installed = unsafe { install_layout_or_tip(PCWSTR(wide.as_ptr()), flags) };
+    let layout = layout_or_tip_string(langid);
+    let installed = install_layout_or_tip(&layout, flags)
+        .map_err(|detail| RegistrationError::new("InstallLayoutOrTip", detail))?;
     if installed.as_bool() {
         return Ok(());
     }

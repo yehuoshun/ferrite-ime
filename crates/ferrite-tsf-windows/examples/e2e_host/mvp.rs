@@ -198,7 +198,15 @@ fn click_second_candidate() {
         println!("HOST_CLICK_WINDOW_FOUND=False");
         return;
     }
-    let x = rect.right * 3 / 4;
+    // `beijing` shows four equal-width two-character candidates on one page,
+    // so the client width is `padding * 2 + 4 * item_width + 3 * gap` with the
+    // default metrics. Click the centre of the second item instead of a fixed
+    // window fraction, which only lands on the second item for two candidates.
+    const CANDIDATE_COUNT: i32 = 4;
+    const PADDING: i32 = 8;
+    const GAP: i32 = 4;
+    let item_width = (rect.right - PADDING * 2 - GAP * (CANDIDATE_COUNT - 1)) / CANDIDATE_COUNT;
+    let x = PADDING + item_width + GAP + item_width / 2;
     let y = rect.bottom / 2;
     let lparam = LPARAM((((y & 0xffff) << 16) | (x & 0xffff)) as isize);
     unsafe {

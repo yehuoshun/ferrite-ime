@@ -6,6 +6,14 @@ license.workspace = true
 rust-version.workspace = true
 description = "Windows TSF key event boundary for Ferrite IM"
 
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "ferrite-ime-register"
+path = "src/bin/ferrite-ime-register.rs"
+required-features = ["com"]
+
 [features]
 default = []
 com = ["dep:windows", "dep:windows-core"]
@@ -15,7 +23,8 @@ ferrite-tsf = { path = "../ferrite-tsf" }
 ferrite-tsf-host = { path = "../ferrite-tsf-host" }
 
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.58", optional = true, features = ["Win32_UI_TextServices"] }
+windows = { version = "0.58", optional = true, features = ["Win32_UI_TextServices",
+    "Win32_System_Com", "Win32_System_Registry", "Win32_Security", "Win32_UI_Input_KeyboardAndMouse"] }
 windows-core = { version = "0.58", optional = true }
 
 # This crate spans a narrow COM boundary, so it mirrors the workspace lints

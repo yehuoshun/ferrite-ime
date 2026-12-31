@@ -3,6 +3,7 @@
 
 use std::cell::{Ref, RefCell, RefMut};
 use std::ffi::c_void;
+use std::rc::Rc;
 
 use windows::core::{IUnknown, IUnknown_Vtbl, Interface};
 use windows::Win32::Foundation::{BOOL, E_FAIL, E_INVALIDARG, LPARAM, WPARAM};
@@ -68,17 +69,29 @@ unsafe trait ITfKeyEventSink: IUnknown {
 /// interior mutability without adding an unsupported cross-thread contract.
 #[windows::core::implement(ITfKeyEventSink)]
 pub struct ComTsfBridge {
-    key_sink: RefCell<WindowsKeySink<TsfEditSessionContext>>,
+    key_sink: Rc<RefCell<WindowsKeySink<TsfEditSessionContext>>>,
 }
 
 impl ComTsfBridge {
     pub fn new(candidate_limit: usize) -> Self {
         Self {
-            key_sink: RefCell::new(WindowsKeySink::new(
+            key_sink: Rc::new(RefCell::new(WindowsKeySink::new(
                 TsfEditSessionContext::new(),
                 candidate_limit,
-            )),
+            ))),
         }
+    }
+
+    /// Build a COM ITfKeyEventSink over the same sink state so a TSF text
+    /// service can advise it with ITfKeystrokeMgr::AdviseKeyEventSink.
+    pub fn to_key_sink(
+        &self,
+    ) -> windows::core::Result<windows::Win32::UI::TextServices::ITfKeyEventSink> {
+        let local: ITfKeyEventSink = ComTsfBridge {
+            key_sink: Rc::clone(&self.key_sink),
+        }
+        .into();
+        local.cast()
     }
 
     /// Attach the focused context that receives edit-session text changes.

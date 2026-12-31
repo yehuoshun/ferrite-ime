@@ -11,6 +11,21 @@ mod edit_session;
 mod text_service;
 
 #[cfg(all(windows, feature = "com"))]
+mod class_factory;
+
+#[cfg(all(windows, feature = "com"))]
+mod text_input_processor;
+
+#[cfg(all(windows, feature = "com"))]
+mod tsf_bindings;
+
+#[cfg(all(windows, feature = "com"))]
+pub mod registration;
+
+#[cfg(all(windows, feature = "com"))]
+pub use class_factory::{DllCanUnloadNow, DllGetClassObject};
+
+#[cfg(all(windows, feature = "com"))]
 pub use com::ComTsfBridge;
 
 #[cfg(all(windows, feature = "com"))]
@@ -18,6 +33,12 @@ pub use edit_session::TsfEditSessionContext;
 
 #[cfg(all(windows, feature = "com"))]
 pub use text_service::{WindowsTsfServiceState, WindowsTsfTextService};
+
+#[cfg(all(windows, feature = "com"))]
+pub use tsf_bindings::{
+    TEXT_SERVICE_CLSID, TEXT_SERVICE_DESCRIPTION, TEXT_SERVICE_DLL_NAME, TEXT_SERVICE_LANGID,
+    TEXT_SERVICE_PROFILE_GUID,
+};
 
 /// Windows virtual-key codes consumed by the first TSF key sink.
 pub mod virtual_key {

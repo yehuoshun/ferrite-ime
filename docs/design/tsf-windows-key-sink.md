@@ -31,4 +31,12 @@
 
 `TsfEditSessionContext` 实现 `TextServiceContext`：组合串更新、清空与文本提交都通过 `ITfContext::RequestEditSession` 提交同步读写编辑会话，在 `ITfEditSession::DoEditSession` 中创建或更新 composition 的 range，并在提交或清空时结束 composition。`ClearComposition` 在没有活动 composition 时是 no-op，避免提交后再次清空已写入的文本。没有绑定 `ITfContext` 或编辑会话失败时，错误 HRESULT 记录在 `last_error()` 中而不会 panic。
 
-这个 bridge、façade 与编辑会话仍未完成完整的 COM 类工厂注册、TSF profile 注册、`ITfTextInputProcessor` 入口和 DLL 导出；这些 ABI 细节需要在带 Windows SDK 与 MSVC linker 的环境补齐，并在真实宿主窗口中验证组合串显示、候选窗口定位与提交。
+## COM 入口、DLL 导出与注册
+
+`com` feature 下 crate 同时产出 `cdylib` 与 `rlib`。`TsfTextServiceCom` 用 `#[implement(ITfTextInputProcessor, ITfThreadMgrEventSink)]` 实现 TSF 文本服务入口：`Activate` 校验非空的 `ITfThreadMgr`、通过 `WindowsTsfTextService::activate(tid)` 建立宿主状态、把 `ITfKeyEventSink` 包装对象注册到 `ITfKeystrokeMgr::AdviseKeyEventSink` 并向 `ITfSource::AdviseSink` 注册线程事件监听（`ITfThreadMgrEventSink::OnSetFocus / OnPushContext / OnPopContext` 把当前焦点上下文同步给编辑会话）；任一 advice 失败时回滚已建立的注册与状态。`key_sink` 随运行态一起保存，`Deactivate` 反注册两台 sink 并清理上下文。
+
+`class_factory.rs` 实现 `IClassFactory`（`CreateInstance` 只接受 `TEXT_SERVICE_CLSID`、拒绝非空 outer、按 `TEXT_SERVICE_LANGID`/profile 校验，`LockServer` 原子维护对象/锁计数）并导出 `DllGetClassObject`、`DllCanUnloadNow`。`tsf_bindings.rs` 保存 CLSID、profile GUID、LangID、描述与 DLL 名等常量。`registration.rs`（含 `registry_keys.rs` 子模块）在 `HKCU\Software\Classes\CLSID\...\InprocServer32` 写入 DLL 路径与 `ThreadingModel=Apartment`，并用 `ITfInputProcessorProfiles::Register` + `ITfInputProcessorProfileMgr::RegisterProfile` 注册简体中文全拼 profile；`unregister_text_service` 反注册并提供 `registered_dll_path` 查询。命令行工具 `ferrite-ime-register` 提供 `register <dll-path>` / `unregister` / `status` / `describe`。
+
+## 验证状态
+
+已用 `cargo +stable-x86_64-pc-windows-gnu test --workspace --features ferrite-tsf-windows/com --target x86_64-pc-windows-gnu` 验证 GNU 工具链下全量单测通过（35 个），并构建 `ferrite_tsf_windows.dll` 检查导出；`cargo +stable-x86_64-pc-windows-msvc fmt --all` 保持格式一致。注意 `ITfKeystrokeMgr::AdviseKeyEventSink` 只接受 TSF 分配给文本服务的 client id，测试进程用 `ITfThreadMgr::Activate()` 得到的普通客户端 id 会被 Windows 以 `E_INVALIDARG` 拒绝，因此激活失败的路径已覆盖回滚，成功路径要在真实 TSF 宿主（已注册的 DLL）中验证。尚未在真实宿主窗口验证组合串显示、候选窗口定位与提交，也尚未提供 DLL 签名与安装包流程。

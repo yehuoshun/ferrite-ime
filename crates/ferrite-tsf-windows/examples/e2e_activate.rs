@@ -20,23 +20,41 @@ use windows::Win32::UI::TextServices::{
     TF_PROFILETYPE_INPUTPROCESSOR,
 };
 
-fn main() -> windows::core::Result<()> {
+fn main() {
     unsafe {
-        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        let init = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        println!("CoInitializeEx: {init:?}");
         let profiles: ITfInputProcessorProfiles =
-            CoCreateInstance(&CLSID_TF_InputProcessorProfiles, None, CLSCTX_INPROC_SERVER)?;
-        let manager: ITfInputProcessorProfileMgr = profiles.cast()?;
+            match CoCreateInstance(&CLSID_TF_InputProcessorProfiles, None, CLSCTX_INPROC_SERVER) {
+                Ok(profiles) => profiles,
+                Err(error) => {
+                    println!("CoCreateInstance failed: {error:?}");
+                    std::process::exit(1);
+                }
+            };
+        println!("CoCreateInstance ok");
+        let manager: ITfInputProcessorProfileMgr = match profiles.cast() {
+            Ok(manager) => manager,
+            Err(error) => {
+                println!("cast to ITfInputProcessorProfileMgr failed: {error:?}");
+                std::process::exit(1);
+            }
+        };
         let flags =
             TF_IPPMF_FORSESSION | TF_IPPMF_ENABLEPROFILE | TF_IPPMF_DONTCARECURRENTINPUTLANGUAGE;
-        manager.ActivateProfile(
+        match manager.ActivateProfile(
             TF_PROFILETYPE_INPUTPROCESSOR,
             TEXT_SERVICE_LANGID,
             &TEXT_SERVICE_CLSID,
             &TEXT_SERVICE_PROFILE_GUID,
             HKL(ptr::null_mut()),
             flags,
-        )?;
-        println!("activated ferrite profile");
+        ) {
+            Ok(()) => println!("activated ferrite profile"),
+            Err(error) => {
+                println!("ActivateProfile failed: {error:?}");
+                std::process::exit(1);
+            }
+        }
     }
-    Ok(())
 }

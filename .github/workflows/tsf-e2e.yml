@@ -35,7 +35,7 @@ jobs:
             Write-Output "REGISTER_EXIT=$LASTEXITCODE"
             if ($LASTEXITCODE -ne 0) { throw "register failed: $LASTEXITCODE" }
             $activate = (Resolve-Path 'target\debug\examples\e2e_activate.exe').Path
-            & $activate
+            & $activate 2>&1 | ForEach-Object { Write-Output $_ }
             Write-Output "ACTIVATE_EXIT=$LASTEXITCODE"
             if ($LASTEXITCODE -ne 0) { throw "activate failed: $LASTEXITCODE" }
             Add-Type @'

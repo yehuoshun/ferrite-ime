@@ -30,11 +30,13 @@ fn print_active_profile(manager: &ITfInputProcessorProfileMgr) {
     let mut profile = TF_INPUTPROCESSORPROFILE::default();
     match unsafe { manager.GetActiveProfile(&GUID_TFCAT_TIP_KEYBOARD, &mut profile) } {
         Ok(()) => println!(
-            "active profile: clsid_match={} guid_match={} lang=0x{:04X} flags=0x{:X}",
+            "active profile: clsid_match={} guid_match={} lang=0x{:04X} flags=0x{:X} clsid={:?} guid={:?}",
             profile.clsid == TEXT_SERVICE_CLSID,
             profile.guidProfile == TEXT_SERVICE_PROFILE_GUID,
             profile.langid,
-            profile.dwFlags
+            profile.dwFlags,
+            profile.clsid,
+            profile.guidProfile
         ),
         Err(error) => println!("GetActiveProfile failed: {error:?}"),
     }
@@ -115,6 +117,40 @@ fn main() {
         )
     };
     println!("RegisterProfile en-US test profile: {registered:?}");
+    let enabled = unsafe {
+        profiles.EnableLanguageProfile(
+            &TEXT_SERVICE_CLSID,
+            E2E_LANGID,
+            &TEXT_SERVICE_PROFILE_GUID,
+            BOOL(1),
+        )
+    };
+    println!("EnableLanguageProfile en-US: {enabled:?}");
+    let changed = unsafe { profiles.ChangeCurrentLanguage(E2E_LANGID) };
+    println!("ChangeCurrentLanguage en-US: {changed:?}");
+    let language = unsafe {
+        profiles.ActivateLanguageProfile(
+            &TEXT_SERVICE_CLSID,
+            E2E_LANGID,
+            &TEXT_SERVICE_PROFILE_GUID,
+        )
+    };
+    println!("ActivateLanguageProfile en-US: {language:?}");
+    let mut profile = TF_INPUTPROCESSORPROFILE::default();
+    let queried = unsafe {
+        manager.GetProfile(
+            TF_PROFILETYPE_INPUTPROCESSOR,
+            E2E_LANGID,
+            &TEXT_SERVICE_CLSID,
+            &TEXT_SERVICE_PROFILE_GUID,
+            HKL(ptr::null_mut()),
+            &mut profile,
+        )
+    };
+    println!(
+        "GetProfile en-US: {queried:?} flags=0x{:X} caps=0x{:X}",
+        profile.dwFlags, profile.dwCaps
+    );
     if !activate(&manager, E2E_LANGID, "en-US test profile") {
         process::exit(1);
     }

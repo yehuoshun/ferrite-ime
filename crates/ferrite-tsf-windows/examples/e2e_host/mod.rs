@@ -19,9 +19,10 @@ use windows::Win32::UI::TextServices::{
     TF_IPPMF_FORPROCESS, TF_IPPMF_FORSESSION, TF_PROFILETYPE_INPUTPROCESSOR,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetWindowTextW, PeekMessageW,
-    SetForegroundWindow, ShowWindow, TranslateMessage, ES_AUTOHSCROLL, MSG, SW_SHOW,
-    WINDOW_EX_STYLE, WINDOW_STYLE, WS_CHILD, WS_OVERLAPPEDWINDOW, WS_VISIBLE,
+    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, FindWindowW, GetWindowTextW,
+    IsWindowVisible, PeekMessageW, SetForegroundWindow, SetWindowTextW, ShowWindow,
+    TranslateMessage, ES_AUTOHSCROLL, MSG, SW_SHOW, WINDOW_EX_STYLE, WINDOW_STYLE, WS_CHILD,
+    WS_OVERLAPPEDWINDOW, WS_VISIBLE,
 };
 
 use ferrite_tsf_windows::{TEXT_SERVICE_CLSID, TEXT_SERVICE_PROFILE_GUID};
@@ -96,18 +97,43 @@ fn activate(flags: u32, label: &str) {
     println!("HOST_ACTIVATE[{label}] flags=0x{flags:08X}: {result:?}");
 }
 
+fn press_key(vk: u8) {
+    unsafe {
+        keybd_event(vk, 0, KEYBD_EVENT_FLAGS(0), 0);
+        keybd_event(vk, 0, KEYEVENTF_KEYUP, 0);
+    }
+    pump(Duration::from_millis(120));
+}
+
 fn type_text(text: &str) {
     for ch in text.chars() {
-        let vk = if ch == ' ' {
-            0x20
-        } else {
-            ch.to_ascii_uppercase() as u8
+        let vk = match ch {
+            ' ' => 0x20,
+            '.' => 0xbe,
+            _ => ch.to_ascii_uppercase() as u8,
         };
-        unsafe {
-            keybd_event(vk, 0, KEYBD_EVENT_FLAGS(0), 0);
-            keybd_event(vk, 0, KEYEVENTF_KEYUP, 0);
-        }
-        pump(Duration::from_millis(120));
+        press_key(vk);
+    }
+}
+
+fn edit_text(edit: HWND) -> String {
+    let mut buffer = [0u16; 256];
+    let length = unsafe { GetWindowTextW(edit, &mut buffer) }.max(0) as usize;
+    String::from_utf16_lossy(&buffer[..length])
+}
+
+fn clear_edit(edit: HWND) {
+    unsafe {
+        let _ = SetWindowTextW(edit, w!(""));
+    }
+    pump(Duration::from_millis(150));
+}
+
+fn candidate_window_visible() -> bool {
+    unsafe {
+        FindWindowW(w!("FerriteImeCandidateWindow"), None)
+            .map(|hwnd| IsWindowVisible(hwnd).as_bool())
+            .unwrap_or(false)
     }
 }
 
@@ -185,11 +211,40 @@ pub fn run() -> i32 {
     pump(Duration::from_millis(800));
     report_active("after-for-session");
 
-    type_text("nihao1");
+    clear_edit(edit);
+    type_text("nihao");
+    pump(Duration::from_millis(500));
+    println!(
+        "HOST_CANDIDATE_WINDOW_VISIBLE={}",
+        candidate_window_visible()
+    );
+    press_key(0x20);
     pump(Duration::from_millis(800));
-    let mut buffer = [0u16; 256];
-    let length = unsafe { GetWindowTextW(edit, &mut buffer) }.max(0) as usize;
-    println!("HOST_TEXT={}", String::from_utf16_lossy(&buffer[..length]));
+    println!("HOST_TEXT={}", edit_text(edit));
+    println!(
+        "HOST_CANDIDATE_WINDOW_HIDDEN={}",
+        !candidate_window_visible()
+    );
+    clear_edit(edit);
+    type_text("nihao");
+    press_key(0x28);
+    press_key(0x20);
+    pump(Duration::from_millis(800));
+    println!("HOST_TEXT_ARROW={}", edit_text(edit));
+    clear_edit(edit);
+    type_text("nihao");
+    press_key(0xbe);
+    pump(Duration::from_millis(800));
+    println!("HOST_TEXT_PUNCT={}", edit_text(edit));
+    clear_edit(edit);
+    press_key(0xbe);
+    pump(Duration::from_millis(800));
+    println!("HOST_TEXT_PUNCT_ONLY={}", edit_text(edit));
+    clear_edit(edit);
+    type_text("nihao");
+    press_key(0x0d);
+    pump(Duration::from_millis(800));
+    println!("HOST_TEXT_ENTER={}", edit_text(edit));
     let loaded = unsafe { GetModuleHandleW(w!("ferrite_tsf_windows.dll")) }.is_ok();
     println!("HOST_DLL_LOADED={loaded}");
     if let Ok(path) = env::var("FERRITE_DEBUG_LOG") {

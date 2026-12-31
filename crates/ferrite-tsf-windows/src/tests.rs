@@ -8,6 +8,7 @@ struct FakeContext {
     candidates: Vec<CandidateItem>,
     page: usize,
     page_count: usize,
+    highlighted: usize,
     committed: Vec<String>,
     mode: Option<InputMode>,
 }
@@ -19,11 +20,13 @@ impl TextServiceContext for FakeContext {
         candidates: &[CandidateItem],
         page: usize,
         page_count: usize,
+        highlighted: usize,
     ) {
         self.composition = text.to_owned();
         self.candidates = candidates.to_vec();
         self.page = page;
         self.page_count = page_count;
+        self.highlighted = highlighted;
     }
 
     fn clear_composition(&mut self) {
@@ -31,6 +34,7 @@ impl TextServiceContext for FakeContext {
         self.candidates.clear();
         self.page = 0;
         self.page_count = 0;
+        self.highlighted = 0;
     }
 
     fn commit_text(&mut self, text: &str) {
@@ -123,6 +127,103 @@ fn key_up_is_not_consumed_but_validates_the_virtual_key() {
         sink.on_key_up(0x70),
         Err(WindowsSinkError::UnsupportedVirtualKey)
     );
+}
+
+#[test]
+fn space_and_arrows_commit_through_the_windows_sink() {
+    let mut sink = focused_sink();
+    for virtual_key in [0x4e, 0x49, 0x48, 0x41, 0x4f] {
+        sink.on_key_down(virtual_key).expect("letter is supported");
+    }
+    let moved = sink
+        .on_key_down(virtual_key::DOWN)
+        .expect("down is supported while composing");
+    assert_eq!(
+        moved.effect,
+        ferrite_tsf::AdapterEffect::UpdateComposition {
+            text: "nihao".to_owned(),
+            candidates: moved_candidates(&moved.effect),
+            page: 1,
+            page_count: 1,
+            highlighted: 1,
+        }
+    );
+    let committed = sink
+        .on_key_down(virtual_key::SPACE)
+        .expect("space commits while composing");
+    assert_eq!(
+        committed.effect,
+        ferrite_tsf::AdapterEffect::Commit("你号".to_owned())
+    );
+    assert!(sink.on_key_down(virtual_key::SPACE).is_ok());
+    assert_eq!(sink.host().context().committed, vec!["你号"]);
+    assert_eq!(
+        sink.on_key_down(0x70),
+        Err(WindowsSinkError::UnsupportedVirtualKey)
+    );
+}
+
+fn moved_candidates(effect: &ferrite_tsf::AdapterEffect) -> Vec<CandidateItem> {
+    match effect {
+        ferrite_tsf::AdapterEffect::UpdateComposition { candidates, .. } => candidates.clone(),
+        _ => Vec::new(),
+    }
+}
+
+#[test]
+fn punctuation_and_enter_follow_composition_and_mode() {
+    let mut sink = focused_sink();
+    assert!(sink.on_test_key_down(virtual_key::OEM_PERIOD));
+    let punctuation = sink
+        .on_key_down(virtual_key::OEM_PERIOD)
+        .expect("punctuation is supported");
+    assert_eq!(
+        punctuation.effect,
+        ferrite_tsf::AdapterEffect::Commit("。".to_owned())
+    );
+    for virtual_key in [0x4e, 0x49, 0x48, 0x41, 0x4f] {
+        sink.on_key_down(virtual_key).expect("letter is supported");
+    }
+    let composed = sink
+        .on_key_down(virtual_key::OEM_PERIOD)
+        .expect("punctuation is supported while composing");
+    assert_eq!(
+        composed.effect,
+        ferrite_tsf::AdapterEffect::Commit("你好。".to_owned())
+    );
+    for virtual_key in [0x4e, 0x49, 0x48, 0x41, 0x4f] {
+        sink.on_key_down(virtual_key).expect("letter is supported");
+    }
+    sink.on_key_down(virtual_key::SHIFT).expect("shift toggles");
+    assert!(!sink.on_test_key_down(virtual_key::OEM_PERIOD));
+    assert!(!sink.on_test_key_down(virtual_key::SPACE));
+    assert_eq!(sink.host().context().mode, Some(InputMode::English));
+}
+
+#[test]
+fn space_enter_and_arrows_are_only_claimed_while_composing() {
+    let mut sink = focused_sink();
+    for key in [
+        virtual_key::SPACE,
+        virtual_key::ENTER,
+        virtual_key::UP,
+        virtual_key::DOWN,
+        virtual_key::LEFT,
+        virtual_key::RIGHT,
+    ] {
+        assert!(!sink.on_test_key_down(key));
+    }
+    sink.on_key_down(0x4e).expect("letter is supported");
+    for key in [
+        virtual_key::SPACE,
+        virtual_key::ENTER,
+        virtual_key::UP,
+        virtual_key::DOWN,
+        virtual_key::LEFT,
+        virtual_key::RIGHT,
+    ] {
+        assert!(sink.on_test_key_down(key));
+    }
 }
 
 #[test]

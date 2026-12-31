@@ -48,6 +48,7 @@ impl WindowPresenter {
         page: usize,
         page_count: usize,
         anchor: Option<Rect>,
+        highlighted: usize,
     ) {
         if candidates.is_empty() {
             self.hide();
@@ -61,7 +62,7 @@ impl WindowPresenter {
             self.window = CandidateWindow::new(self.theme, std::rc::Rc::clone(&self.click_handler));
         }
         if let Some(window) = self.window.as_mut() {
-            window.update(candidates, page, page_count, anchor);
+            window.update(candidates, page, page_count, anchor, highlighted);
         }
     }
 

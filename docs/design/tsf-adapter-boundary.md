@@ -11,12 +11,15 @@
 - `Backspace`：请求核心删除一个拼音字符并刷新组合与候选。
 - `Escape`：清空组合串，并返回 `ClearComposition`。
 - `Shift`：切换中文 / 英文模式并清空现有组合串。
+- `Space` / `Enter`：有组合串时提交当前高亮候选（无候选时提交原始组合串）；没有组合串时返回 `None`，不消费按键。
+- `Up` / `Down` / `Left` / `Right`：在候选列表中移动高亮（跨页时同步切换当前页）；没有组合串时返回 `None`。
+- `Punctuation { ascii, chinese }`：中文模式下无组合串时直接提交全角标点，有组合串时先提交高亮候选再拼接标点；英文模式返回 `None`，把按键交还应用。
 
 系统层负责把真实键盘消息转换成这些事件，也负责决定是否吞掉原始按键。`ferrite-tsf` 不处理窗口句柄、焦点、TSF `ITfContext` 或 COM 生命周期。
 
 ## 输出副作用
 
-- `UpdateComposition`：宿主更新预编辑文本和候选窗口。候选是从核心复制出的快照，宿主可以跨事件保存，不会持有核心内部借用。
+- `UpdateComposition`：宿主更新预编辑文本、候选窗口、当前页 / 总页数和页内高亮下标（0-based `highlighted`）。候选是从核心复制出的快照，宿主可以跨事件保存，不会持有核心内部借用。
 - `Commit(String)`：宿主将文本提交到当前文本上下文，并结束当前组合。
 - `ClearComposition`：宿主清除预编辑文本和候选窗口。
 - `ModeChanged { mode, clear_composition }`：宿主更新模式指示器；`clear_composition` 表示切换模式时必须同时清除预编辑文本和候选窗口。

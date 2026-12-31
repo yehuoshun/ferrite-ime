@@ -14,6 +14,7 @@ struct FakeContext {
     candidates: Vec<CandidateItem>,
     page: usize,
     page_count: usize,
+    highlighted: usize,
     committed: Vec<String>,
     mode: Option<InputMode>,
 }
@@ -25,11 +26,13 @@ impl TextServiceContext for FakeContext {
         candidates: &[CandidateItem],
         page: usize,
         page_count: usize,
+        highlighted: usize,
     ) {
         self.composition = text.to_owned();
         self.candidates = candidates.to_vec();
         self.page = page;
         self.page_count = page_count;
+        self.highlighted = highlighted;
     }
 
     fn clear_composition(&mut self) {
@@ -37,6 +40,7 @@ impl TextServiceContext for FakeContext {
         self.candidates.clear();
         self.page = 0;
         self.page_count = 0;
+        self.highlighted = 0;
     }
 
     fn commit_text(&mut self, text: &str) {

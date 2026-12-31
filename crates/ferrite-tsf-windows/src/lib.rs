@@ -49,15 +49,27 @@ pub use tsf_bindings::{
 /// Windows virtual-key codes consumed by the first TSF key sink.
 pub mod virtual_key {
     pub const BACKSPACE: u16 = 0x08;
+    pub const ENTER: u16 = 0x0d;
     pub const ESCAPE: u16 = 0x1b;
     pub const SHIFT: u16 = 0x10;
+    pub const SPACE: u16 = 0x20;
     pub const PAGE_UP: u16 = 0x21;
     pub const PAGE_DOWN: u16 = 0x22;
+    pub const LEFT: u16 = 0x25;
+    pub const UP: u16 = 0x26;
+    pub const RIGHT: u16 = 0x27;
+    pub const DOWN: u16 = 0x28;
     pub const DIGIT_0: u16 = 0x30;
     pub const DIGIT_1: u16 = 0x31;
     pub const DIGIT_9: u16 = 0x39;
     pub const LETTER_A: u16 = 0x41;
     pub const LETTER_Z: u16 = 0x5a;
+    pub const OEM_1: u16 = 0xba;
+    pub const OEM_COMMA: u16 = 0xbc;
+    pub const OEM_PERIOD: u16 = 0xbe;
+    pub const OEM_2: u16 = 0xbf;
+    pub const OEM_4: u16 = 0xdb;
+    pub const OEM_6: u16 = 0xdd;
 }
 
 /// Errors returned by the Windows TSF key-sink façade.
@@ -107,8 +119,20 @@ impl<C: TextServiceContext> WindowsKeySink<C> {
 
     /// Corresponds to the COM sink's `OnTestKeyDown` decision.
     pub fn on_test_key_down(&self, virtual_key: u16) -> bool {
-        map_virtual_key(virtual_key).is_some()
-            && self.host.lifecycle() == ferrite_tsf_host::HostLifecycle::Focused
+        if self.host.lifecycle() != ferrite_tsf_host::HostLifecycle::Focused {
+            return false;
+        }
+        match map_virtual_key(virtual_key) {
+            Some(KeyEvent::Space | KeyEvent::Enter) => self.host.is_composing(),
+            Some(KeyEvent::Up | KeyEvent::Down | KeyEvent::Left | KeyEvent::Right) => {
+                self.host.is_composing()
+            }
+            Some(KeyEvent::Punctuation { .. }) => {
+                self.host.mode() == ferrite_tsf::InputMode::Chinese
+            }
+            Some(_) => true,
+            None => false,
+        }
     }
 
     /// Corresponds to the COM sink's `OnKeyDown` callback.
@@ -149,6 +173,36 @@ fn map_virtual_key(virtual_key: u16) -> Option<KeyEvent> {
         virtual_key::PAGE_UP => Some(KeyEvent::PageUp),
         virtual_key::PAGE_DOWN => Some(KeyEvent::PageDown),
         virtual_key::SHIFT => Some(KeyEvent::Shift),
+        virtual_key::SPACE => Some(KeyEvent::Space),
+        virtual_key::ENTER => Some(KeyEvent::Enter),
+        virtual_key::UP => Some(KeyEvent::Up),
+        virtual_key::DOWN => Some(KeyEvent::Down),
+        virtual_key::LEFT => Some(KeyEvent::Left),
+        virtual_key::RIGHT => Some(KeyEvent::Right),
+        virtual_key::OEM_COMMA => Some(KeyEvent::Punctuation {
+            ascii: ',',
+            chinese: '，',
+        }),
+        virtual_key::OEM_PERIOD => Some(KeyEvent::Punctuation {
+            ascii: '.',
+            chinese: '。',
+        }),
+        virtual_key::OEM_1 => Some(KeyEvent::Punctuation {
+            ascii: ';',
+            chinese: '；',
+        }),
+        virtual_key::OEM_2 => Some(KeyEvent::Punctuation {
+            ascii: '/',
+            chinese: '、',
+        }),
+        virtual_key::OEM_4 => Some(KeyEvent::Punctuation {
+            ascii: '[',
+            chinese: '【',
+        }),
+        virtual_key::OEM_6 => Some(KeyEvent::Punctuation {
+            ascii: ']',
+            chinese: '】',
+        }),
         virtual_key::DIGIT_1..=virtual_key::DIGIT_9 => {
             Some(KeyEvent::Digit((virtual_key - virtual_key::DIGIT_0) as u8))
         }

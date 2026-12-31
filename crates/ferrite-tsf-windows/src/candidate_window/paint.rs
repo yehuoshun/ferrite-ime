@@ -94,7 +94,7 @@ pub(super) unsafe fn paint_window(hdc: HDC, state: &RefCell<WindowState>) {
             right: rect.right - bounds.left,
             bottom: rect.bottom - bounds.top,
         };
-        if state.hover == Some(index) {
+        if state.hover.unwrap_or(state.highlighted) == index {
             let highlight = CreateSolidBrush(COLORREF(state.theme.highlight_background));
             FillRect(hdc, &local, highlight);
             let _ = DeleteObject(highlight);

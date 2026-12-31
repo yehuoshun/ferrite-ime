@@ -171,12 +171,13 @@ impl TextEditSession {
                 }
             }
         }
-        let (candidates, page, page_count, composition_handle) = {
+        let (candidates, page, page_count, highlighted, composition_handle) = {
             let state = self.inner.borrow();
             (
                 state.candidates.clone(),
                 state.page,
                 state.page_count,
+                state.highlighted,
                 state.composition.clone(),
             )
         };
@@ -186,10 +187,13 @@ impl TextEditSession {
                 let anchor = range
                     .and_then(|range| anchor_for_range(&context, ec, &range))
                     .or_else(cursor_anchor);
-                self.inner
-                    .borrow_mut()
-                    .window
-                    .show(&candidates, page, page_count, anchor);
+                self.inner.borrow_mut().window.show(
+                    &candidates,
+                    page,
+                    page_count,
+                    anchor,
+                    highlighted,
+                );
             }
             _ => self.inner.borrow_mut().window.hide(),
         }

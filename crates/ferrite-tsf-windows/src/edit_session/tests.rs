@@ -35,7 +35,7 @@ fn context_without_tsf_context_records_errors_without_panicking() {
         text: "你好".to_owned(),
     }];
 
-    context.update_composition("ni", &candidates, 1, 2);
+    context.update_composition("ni", &candidates, 1, 2, 0);
     assert_eq!(context.candidates(), candidates);
     assert_eq!(context.candidate_page(), (1, 2));
     assert_eq!(context.last_error(), Some(TF_E_DISCONNECTED.0));

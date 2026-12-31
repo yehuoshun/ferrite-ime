@@ -31,6 +31,7 @@ fn chinese_keys_update_composition_and_candidates() {
             candidates: vec![],
             page: 1,
             page_count: 1,
+            highlighted: 0,
         }
     );
     for character in "ihao".chars() {
@@ -196,4 +197,93 @@ fn page_keys_are_not_consumed_without_a_composition() {
     let mut adapter = TsfAdapter::with_default_engine(5);
     assert_eq!(adapter.handle_key(KeyEvent::PageDown), AdapterEffect::None);
     assert_eq!(adapter.handle_key(KeyEvent::PageUp), AdapterEffect::None);
+}
+
+#[test]
+fn space_and_enter_commit_the_highlighted_candidate_or_pass_through() {
+    let mut adapter = TsfAdapter::with_default_engine(5);
+    assert_eq!(adapter.handle_key(KeyEvent::Space), AdapterEffect::None);
+    assert_eq!(adapter.handle_key(KeyEvent::Enter), AdapterEffect::None);
+    for character in "nihao".chars() {
+        adapter.handle_key(KeyEvent::Character(character));
+    }
+    assert_eq!(
+        adapter.handle_key(KeyEvent::Space),
+        AdapterEffect::Commit("你好".to_owned())
+    );
+    assert_eq!(adapter.selection_count(), 1);
+    for character in "nihao".chars() {
+        adapter.handle_key(KeyEvent::Character(character));
+    }
+    assert_eq!(
+        adapter.handle_key(KeyEvent::Enter),
+        AdapterEffect::Commit("你好".to_owned())
+    );
+    assert!(adapter.composition().is_empty());
+}
+
+#[test]
+fn arrow_keys_move_the_highlight_across_pages_and_commit_selected_candidate() {
+    let mut adapter = paged_adapter(2);
+    let moved = adapter.handle_key(KeyEvent::Down);
+    assert!(matches!(
+        moved,
+        AdapterEffect::UpdateComposition {
+            page: 1,
+            highlighted: 1,
+            ..
+        }
+    ));
+    let next_page = adapter.handle_key(KeyEvent::Right);
+    assert!(matches!(
+        next_page,
+        AdapterEffect::UpdateComposition {
+            page: 2,
+            highlighted: 0,
+            ..
+        }
+    ));
+    let back = adapter.handle_key(KeyEvent::Up);
+    assert!(matches!(
+        back,
+        AdapterEffect::UpdateComposition {
+            page: 1,
+            highlighted: 1,
+            ..
+        }
+    ));
+    assert_eq!(
+        adapter.handle_key(KeyEvent::Enter),
+        AdapterEffect::Commit("你号".to_owned())
+    );
+}
+
+#[test]
+fn arrows_and_punctuation_respect_mode_and_composition_state() {
+    let mut adapter = TsfAdapter::with_default_engine(5);
+    let comma = KeyEvent::Punctuation {
+        ascii: ',',
+        chinese: '，',
+    };
+    assert_eq!(
+        adapter.handle_key(comma),
+        AdapterEffect::Commit("，".to_owned())
+    );
+    for character in "nihao".chars() {
+        adapter.handle_key(KeyEvent::Character(character));
+    }
+    adapter.handle_key(KeyEvent::Down);
+    assert_eq!(
+        adapter.handle_key(comma),
+        AdapterEffect::Commit("你号，".to_owned())
+    );
+    adapter.handle_key(KeyEvent::Shift);
+    assert_eq!(adapter.handle_key(comma), AdapterEffect::None);
+    assert_eq!(
+        adapter.handle_key(KeyEvent::Punctuation {
+            ascii: ',',
+            chinese: '，'
+        }),
+        AdapterEffect::None
+    );
 }

@@ -36,6 +36,7 @@ struct Inner {
     last_error: Option<i32>,
     page: usize,
     page_count: usize,
+    highlighted: usize,
     window: WindowPresenter,
 }
 
@@ -67,6 +68,7 @@ impl Default for TsfEditSessionContext {
             last_error: None,
             page: 0,
             page_count: 0,
+            highlighted: 0,
             window,
         };
         Self {
@@ -204,9 +206,10 @@ impl TextServiceContext for TsfEditSessionContext {
         candidates: &[CandidateItem],
         page: usize,
         page_count: usize,
+        highlighted: usize,
     ) {
         crate::debug_log::log(&format!(
-            "update_composition text={text:?} candidates={} page={page}/{page_count}",
+            "update_composition text={text:?} candidates={} page={page}/{page_count} highlighted={highlighted}",
             candidates.len()
         ));
         {
@@ -215,6 +218,7 @@ impl TextServiceContext for TsfEditSessionContext {
             state.candidates.extend_from_slice(candidates);
             state.page = page;
             state.page_count = page_count;
+            state.highlighted = highlighted;
         }
         self.request_edit(EditOperation::UpdateComposition {
             text: to_utf16(text),
@@ -227,6 +231,7 @@ impl TextServiceContext for TsfEditSessionContext {
             state.candidates.clear();
             state.page = 0;
             state.page_count = 0;
+            state.highlighted = 0;
             state.window.hide();
             state.composition.is_some()
         };

@@ -22,7 +22,7 @@ Ferrite IM 面向个人日常使用，优先保证：
 - 平台：Windows
 - 系统接入：Text Services Framework（TSF）
 - 输入方案：简体中文全拼
-- 默认行为：`Shift` 切换中英文，`Esc` 清空组合串，`Backspace` 回删，数字键选词
+- 默认行为：`Shift` 切换中英文，`Esc` 清空组合串，`Backspace` 回删，数字键选词，空格或回车提交当前高亮候选，方向键移动高亮（可跨页），中文模式标点键直接提交全角标点
 - 词库：许可证明确、允许再分发的开源基础词库
 - 数据：词频、学习结果和配置默认保存在本机
 - 网络：核心输入、候选生成和学习默认完全离线
@@ -48,7 +48,7 @@ Rust 核心尽量保持平台无关，Windows TSF 层负责系统事件、文本
 
 ## 开发状态
 
-当前仓库已完成项目初始化、MVP 需求调研、`ferrite-core` 的最小 Rust 骨架与 `LearningStore` 学习数据 TSV 持久化、`ferrite-config` 的本地配置与数据目录约定，以及 `ferrite-tsf-windows` 的按键边界、生命周期 façade、基于 `ITfEditSession` 的编辑会话，和 `com` feature 下的 TSF 入口（`ITfTextInputProcessor` / `ITfThreadMgrEventSink`）、`IClassFactory`、`DllGetClassObject` / `DllCanUnloadNow` 导出、TSF profile 注册模块与 `ferrite-ime-register` 注册命令行（含 `check` 注册前预检：管理员权限、DLL 存在与 PE/DLL 标志、架构匹配；profile 注册失败时回滚 COM 类并给出提权/回滚提示，仓库提供 `scripts/register.ps1` / `scripts/unregister.ps1` 一键提权注册/反注册脚本）；`ferrite-tsf-host` 会在创建时从 `data_dir()` 加载 `config.conf`（应用 `candidate_count`、`theme` 与 `shortcuts`）并把 `learning.tsv` 接入引擎、选词后落盘；候选窗口已实现平台无关布局/命中/主题模型和 Windows GDI 非激活窗口，接入编辑会话按 `ITfRange::GetTextExt` 或光标位置定位，支持 `PageUp` / `PageDown` 翻页、数字键与鼠标点击选词，并按 `theme` 配置解析浅色/深色主题。已在 GitHub Actions（`windows-latest`）通过真实宿主端到端验证：注册 TSF profile 并启用后，前台 EDIT 控件宿主加载 `ferrite_tsf_windows.dll`，`ITfTextInputProcessor::Activate` 与按键 sink 生效，输入 `nihao1` 经组合串（`StartComposition` / `SetText`）提交为“你好”并出现在编辑框中；`tsf-e2e.yml` 同时断言 `HOST_DLL_LOADED=True`、`HOST_TEXT=你好` 与日志中的 `StartComposition ok`。CI 无中文语言环境时临时注册并激活 en-US 测试 profile（`RegisterProfile` + `ActivateLanguageProfile` + `ActivateProfile`），并在结束后反注册、清理已安装布局。尚未发布可安装版本，候选窗口的屏幕定位与鼠标点击仍待真实桌面环境人工验收；管理员提权注册/反注册脚本与 `unregister` 已在本地验证，词库来源、安装包、DLL 签名与发布流程将在后续实现阶段继续推进。
+当前仓库已完成项目初始化、MVP 需求调研、`ferrite-core` 的最小 Rust 骨架与 `LearningStore` 学习数据 TSV 持久化、`ferrite-config` 的本地配置与数据目录约定，以及 `ferrite-tsf-windows` 的按键边界、生命周期 façade、基于 `ITfEditSession` 的编辑会话，和 `com` feature 下的 TSF 入口（`ITfTextInputProcessor` / `ITfThreadMgrEventSink`）、`IClassFactory`、`DllGetClassObject` / `DllCanUnloadNow` 导出、TSF profile 注册模块与 `ferrite-ime-register` 注册命令行（含 `check` 注册前预检：管理员权限、DLL 存在与 PE/DLL 标志、架构匹配；profile 注册失败时回滚 COM 类并给出提权/回滚提示，仓库提供 `scripts/register.ps1` / `scripts/unregister.ps1` 一键提权注册/反注册脚本）；`ferrite-tsf-host` 会在创建时从 `data_dir()` 加载 `config.conf`（应用 `candidate_count`、`theme` 与 `shortcuts`）并把 `learning.tsv` 接入引擎、选词后落盘；候选窗口已实现平台无关布局/命中/主题模型和 Windows GDI 非激活窗口，接入编辑会话按 `ITfRange::GetTextExt` 或光标位置定位，支持 `PageUp` / `PageDown` 翻页、数字键与鼠标点击选词，并按 `theme` 配置解析浅色/深色主题。已在 GitHub Actions（`windows-latest`）通过真实宿主端到端验证：注册 TSF profile 并启用后，前台 EDIT 控件宿主加载 `ferrite_tsf_windows.dll`，`ITfTextInputProcessor::Activate` 与按键 sink 生效，输入 `nihao`+空格（提交前候选窗可见）、`nihao`+下方向键+空格、`nihao`+`.`、单独 `.`、`nihao`+回车分别验证空格/回车提交、方向键选择、全角标点提交并断言对应文本输出；`tsf-e2e.yml` 同时断言 `HOST_DLL_LOADED=True`、`HOST_CANDIDATE_WINDOW_VISIBLE=True`、`HOST_TEXT=你好` 等输出与日志中的 `StartComposition ok`。CI 无中文语言环境时临时注册并激活 en-US 测试 profile（`RegisterProfile` + `ActivateLanguageProfile` + `ActivateProfile`），并在结束后反注册、清理已安装布局。尚未发布可安装版本，候选窗口的屏幕定位与鼠标点击仍待真实桌面环境人工验收；管理员提权注册/反注册脚本与 `unregister` 已在本地验证，词库来源、安装包、DLL 签名与发布流程将在后续实现阶段继续推进。
 
 ## 许可证
 

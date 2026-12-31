@@ -39,6 +39,7 @@ pub trait TextServiceContext {
         candidates: &[CandidateItem],
         page: usize,
         page_count: usize,
+        highlighted: usize,
     );
     fn clear_composition(&mut self);
     fn commit_text(&mut self, text: &str);
@@ -110,6 +111,16 @@ impl<C: TextServiceContext> TsfHost<C> {
 
     pub fn context_mut(&mut self) -> &mut C {
         &mut self.context
+    }
+
+    /// 当前适配层输入模式。
+    pub fn mode(&self) -> InputMode {
+        self.adapter.mode()
+    }
+
+    /// 当前是否有未提交的组合串。
+    pub fn is_composing(&self) -> bool {
+        !self.adapter.composition().is_empty()
     }
 
     /// 当前宿主使用的配置（候选数量已应用于适配层）。
@@ -221,7 +232,8 @@ fn apply_effect<C: TextServiceContext>(context: &mut C, effect: &AdapterEffect) 
             candidates,
             page,
             page_count,
-        } => context.update_composition(text, candidates, *page, *page_count),
+            highlighted,
+        } => context.update_composition(text, candidates, *page, *page_count, *highlighted),
         AdapterEffect::Commit(text) => {
             context.commit_text(text);
             context.clear_composition();

@@ -26,13 +26,22 @@ pub enum KeyEvent {
     Shift,
     PageUp,
     PageDown,
+    Space,
+    Enter,
+    Up,
+    Down,
+    Left,
+    Right,
+    /// A punctuation key; `chinese` is the full-width form used in Chinese mode.
+    Punctuation {
+        ascii: char,
+        chinese: char,
+    },
 }
 
 /// A candidate copied out of the core for a platform-owned UI snapshot.
 ///
-/// `index` is the selection digit shown in the candidate window and is
-/// page-local (`1..=candidate_limit`); the core index is recovered by adding
-/// the page offset inside [`TsfAdapter`].
+/// `index` is page-local (`1..=candidate_limit`); the core index adds the page offset.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CandidateItem {
     pub index: usize,
@@ -51,6 +60,8 @@ pub enum AdapterEffect {
         page: usize,
         /// Total candidate pages; at least 1 while composing.
         page_count: usize,
+        /// Zero-based index of the highlighted candidate within this page.
+        highlighted: usize,
     },
     Commit(String),
     ModeChanged {
@@ -67,6 +78,7 @@ pub struct TsfAdapter {
     candidate_limit: usize,
     selection_count: u64,
     page: usize,
+    highlighted: usize,
 }
 
 impl TsfAdapter {
@@ -77,6 +89,7 @@ impl TsfAdapter {
             candidate_limit: candidate_limit.max(1),
             selection_count: 0,
             page: 0,
+            highlighted: 0,
         }
     }
 
@@ -145,11 +158,25 @@ impl TsfAdapter {
             }
             KeyEvent::PageUp => self.page_by(-1),
             KeyEvent::PageDown => self.page_by(1),
+            KeyEvent::Space | KeyEvent::Enter => self
+                .take_composition()
+                .map_or(AdapterEffect::None, AdapterEffect::Commit),
+            KeyEvent::Up | KeyEvent::Left => self.move_highlight(-1),
+            KeyEvent::Down | KeyEvent::Right => self.move_highlight(1),
+            KeyEvent::Punctuation { chinese, .. } if self.mode == InputMode::Chinese => {
+                if let Some(text) = self.take_composition() {
+                    AdapterEffect::Commit(format!("{text}{chinese}"))
+                } else {
+                    AdapterEffect::Commit(chinese.to_string())
+                }
+            }
+            KeyEvent::Punctuation { .. } => AdapterEffect::None,
         }
     }
 
     fn reset_page(&mut self) {
         self.page = 0;
+        self.highlighted = 0;
     }
 
     fn update_after_input(&mut self, update: impl FnOnce(&mut Engine)) -> AdapterEffect {
@@ -166,6 +193,10 @@ impl TsfAdapter {
         let page_count = candidates.len().max(1).div_ceil(self.candidate_limit);
         let page = self.page.min(page_count - 1);
         let start = page * self.candidate_limit;
+        let highlight = self.highlighted.min(candidates.len().saturating_sub(1));
+        let highlighted = highlight
+            .saturating_sub(start)
+            .min(self.candidate_limit - 1);
         let items = candidates
             .iter()
             .skip(start)
@@ -181,6 +212,7 @@ impl TsfAdapter {
             candidates: items,
             page: page + 1,
             page_count,
+            highlighted,
         }
     }
 
@@ -200,6 +232,43 @@ impl TsfAdapter {
         } else {
             (current + 1).min(page_count - 1)
         };
+        self.highlighted = self.page * self.candidate_limit;
+        self.composition_effect()
+    }
+
+    fn take_composition(&mut self) -> Option<String> {
+        let count = self.engine.candidates().len();
+        if count > 0 {
+            let index = self.highlighted.min(count - 1);
+            if let Some(word) = self.engine.select(index) {
+                self.selection_count = self.selection_count.saturating_add(1);
+                self.reset_page();
+                return Some(word);
+            }
+        }
+        let raw = self.engine.composition().to_owned();
+        if raw.is_empty() {
+            return None;
+        }
+        self.engine.clear();
+        self.reset_page();
+        Some(raw)
+    }
+
+    fn move_highlight(&mut self, delta: isize) -> AdapterEffect {
+        if self.engine.composition().is_empty() {
+            return AdapterEffect::None;
+        }
+        let count = self.engine.candidates().len();
+        if count > 0 {
+            let current = self.highlighted.min(count - 1);
+            self.highlighted = if delta < 0 {
+                current.saturating_sub(1)
+            } else {
+                (current + 1).min(count - 1)
+            };
+            self.page = self.highlighted / self.candidate_limit;
+        }
         self.composition_effect()
     }
 
@@ -220,7 +289,7 @@ impl TsfAdapter {
             AdapterEffect::None => AdapterEffect::None,
             commit => {
                 self.selection_count = self.selection_count.saturating_add(1);
-                self.page = 0;
+                self.reset_page();
                 commit
             }
         }

@@ -35,6 +35,7 @@ struct WindowState {
     participants: Vec<CandidateItem>,
     page: usize,
     page_count: usize,
+    highlighted: usize,
     layout: Option<CandidateWindowLayout>,
     hover: Option<usize>,
     click_handler: ClickHandler,
@@ -119,6 +120,7 @@ impl CandidateWindow {
             participants: Vec::new(),
             page: 1,
             page_count: 1,
+            highlighted: 0,
             layout: None,
             hover: None,
             click_handler,
@@ -137,6 +139,7 @@ impl CandidateWindow {
         page: usize,
         page_count: usize,
         anchor: Rect,
+        highlighted: usize,
     ) {
         let work_area = paint::work_area();
         let mut state = self.state.borrow_mut();
@@ -183,6 +186,7 @@ impl CandidateWindow {
         state.participants = candidates.to_vec();
         state.page = page;
         state.page_count = page_count;
+        state.highlighted = highlighted.min(candidates.len().saturating_sub(1));
         state.layout = Some(layout);
         state.hover = None;
         drop(state);
@@ -205,6 +209,7 @@ impl CandidateWindow {
         let mut state = self.state.borrow_mut();
         state.layout = None;
         state.participants.clear();
+        state.highlighted = 0;
         state.hover = None;
         drop(state);
         // SAFETY: hwnd is valid while self is alive.

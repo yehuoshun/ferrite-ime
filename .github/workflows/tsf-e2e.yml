@@ -54,7 +54,12 @@ jobs:
             $hostOutput | ForEach-Object { Write-Output $_ }
             Write-Output "HOST_EXIT=$LASTEXITCODE"
             if (($hostOutput -join "`n") -notmatch 'HOST_DLL_LOADED=True') { throw 'ferrite TIP DLL not loaded in host process' }
-            if (($hostOutput -join "`n") -notmatch 'HOST_TEXT=你好') { throw 'committed candidate text not found in host edit control' }
+            if (($hostOutput -join "`n") -notmatch 'HOST_CANDIDATE_WINDOW_VISIBLE=True') { throw 'candidate window was not visible while composing' }
+            if (($hostOutput -join "`n") -notmatch 'HOST_TEXT=你好') { throw 'space did not commit the highlighted candidate' }
+            if (($hostOutput -join "`n") -notmatch 'HOST_TEXT_ARROW=你号') { throw 'arrow selection did not commit the second candidate' }
+            if (($hostOutput -join "`n") -notmatch 'HOST_TEXT_PUNCT=你好。') { throw 'punctuation after composition did not commit as expected' }
+            if (($hostOutput -join "`n") -notmatch 'HOST_TEXT_PUNCT_ONLY=。') { throw 'standalone punctuation did not commit as expected' }
+            if (($hostOutput -join "`n") -notmatch 'HOST_TEXT_ENTER=你好') { throw 'enter did not commit the highlighted candidate' }
             if (Test-Path $log) { Write-Output '--- ferrite-debug.log ---'; Get-Content $log } else { Write-Output 'NO_DEBUG_LOG' }
             if (-not (Test-Path $log)) { throw 'debug log not produced: TIP was not activated in host process' }
             if ((Get-Content $log -Raw) -notmatch 'StartComposition ok') { throw 'composition did not start in host process' }

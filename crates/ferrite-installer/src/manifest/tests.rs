@@ -39,6 +39,14 @@ fn parse_rejects_absolute_and_parent_paths() {
     let text = "manifest_version=1\nversion=0.1.0\n../outside/dll\n";
     let error = InstallManifest::parse(text, Path::new("install")).expect_err("parent");
     assert!(matches!(error, InstallerError::ManifestCorrupt(_, _)));
+    // Windows 上 `\x` 只有根组件、`C:x` 只有盘符前缀，is_absolute() 为 false，
+    // 但 join 到安装目录会指到目录外，必须同样拒绝。
+    let text = "manifest_version=1\nversion=0.1.0\n\\outside\\dll\n";
+    let error = InstallManifest::parse(text, Path::new("install")).expect_err("rooted");
+    assert!(matches!(error, InstallerError::ManifestCorrupt(_, _)));
+    let text = "manifest_version=1\nversion=0.1.0\nC:outside\\dll\n";
+    let error = InstallManifest::parse(text, Path::new("install")).expect_err("drive-relative");
+    assert!(matches!(error, InstallerError::ManifestCorrupt(_, _)));
 }
 
 #[test]

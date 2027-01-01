@@ -50,7 +50,7 @@ impl InstallManifest {
                 // 目前只有 1；未知版本由文件条目缺失自然暴露。
             } else {
                 let relative = PathBuf::from(line.replace('/', "\\"));
-                if relative.is_absolute() || is_path_escape(&relative) {
+                if is_path_escape(&relative) {
                     return Err(InstallerError::ManifestCorrupt(
                         manifest_path,
                         format!("第 {number} 行不是合法的相对路径: {line}"),
@@ -90,11 +90,19 @@ impl InstallManifest {
     }
 }
 
-/// 拒绝 `..` 或带根的路径片段，防止被改写的清单指到安装目录之外。
+/// 拒绝 `..`、带根路径或带盘符前缀的路径片段，防止被改写的清单指到安装目录之外。
+///
+/// Windows 上 `\Users\x` 只有 `RootDir`、`C:x` 只有 `Prefix`，两者 `is_absolute()`
+/// 都是 `false`，但 `target.join(...)` 会解析到安装目录之外，因此必须按组件逐一拒绝。
 fn is_path_escape(relative: &Path) -> bool {
-    relative
-        .components()
-        .any(|component| matches!(component, std::path::Component::ParentDir))
+    relative.components().any(|component| {
+        matches!(
+            component,
+            std::path::Component::ParentDir
+                | std::path::Component::RootDir
+                | std::path::Component::Prefix(_)
+        )
+    })
 }
 
 #[cfg(test)]

@@ -3,17 +3,15 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::{InstallerError, DLL_FILE_NAME, REGISTER_HELPER_NAME};
+use crate::{InstallerError, DLL_FILE_NAME, INSTALLER_NAME, REGISTER_HELPER_NAME};
 
 /// 必须存在的载荷；缺任何一个直接拒绝安装。
 pub const REQUIRED_PAYLOAD: [&str; 2] = [DLL_FILE_NAME, REGISTER_HELPER_NAME];
 
 /// 可选载荷：存在就一并复制（安装包里通常都有）。
-pub const OPTIONAL_PAYLOAD: [&str; 3] = ["README.md", "README_EN.md", INSTALLER_FILE_NAME];
+pub const OPTIONAL_PAYLOAD: [&str; 3] = ["README.md", "README_EN.md", INSTALLER_NAME];
 /// 可选的许可原文目录，整体复制到安装目录 `licenses/`。
 pub const LICENSES_DIR_NAME: &str = "licenses";
-/// 安装器自身文件名（运行中无法覆盖自己时跳过）。
-pub const INSTALLER_FILE_NAME: &str = "ferrite-ime-install.exe";
 
 /// 校验打包目录里的必需文件，返回将要复制的 (源, 相对目标) 列表。
 pub fn collect_payload(package_dir: &Path) -> Result<Vec<(PathBuf, PathBuf)>, InstallerError> {

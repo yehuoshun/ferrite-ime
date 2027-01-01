@@ -2,7 +2,8 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use super::{install, purge_data, remove_installed_files, status, InstallManifest};
+use super::{install, purge_data, remove_installed_files, status, uninstall_with, InstallManifest};
+use crate::InstallerError;
 
 fn temp_dir(name: &str) -> PathBuf {
     // 并行测试共用 pid 时目录会互相冲掉，用原子计数保证唯一。
@@ -129,6 +130,37 @@ fn purge_data_on_empty_dir_returns_empty_plan() {
     assert!(plan.executed);
     assert!(plan.files.is_empty());
     let _ = fs::remove_dir_all(&data);
+}
+
+#[test]
+fn uninstall_aborts_without_deleting_when_unregister_fails() {
+    let package = package_with_dll_and_helper();
+    let target = temp_dir("uninstall-fail");
+    install(&package, &target).expect("install");
+    let error = uninstall_with(&target, || {
+        Err(InstallerError::Registration("denied".to_owned()))
+    })
+    .expect_err("unregister failure must fail uninstall");
+    assert!(matches!(error, InstallerError::Registration(_)));
+    assert!(target.join("ferrite_tsf_windows.dll").is_file());
+    assert!(target.join("install-manifest.txt").is_file());
+    let _ = fs::remove_dir_all(&package);
+    let _ = fs::remove_dir_all(&target);
+}
+
+#[test]
+fn uninstall_removes_files_and_manifest_when_unregister_succeeds() {
+    let package = package_with_dll_and_helper();
+    let target = temp_dir("uninstall-ok");
+    install(&package, &target).expect("install");
+    let outcome = uninstall_with(&target, || Ok(())).expect("uninstall");
+    assert!(outcome
+        .removed
+        .contains(&PathBuf::from("ferrite_tsf_windows.dll")));
+    assert!(!target.join("ferrite_tsf_windows.dll").exists());
+    assert!(!target.join("install-manifest.txt").exists());
+    assert!(!target.exists());
+    let _ = fs::remove_dir_all(&package);
 }
 
 #[test]

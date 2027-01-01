@@ -14,11 +14,10 @@ pub struct InstallOutcome {
     pub files: Vec<PathBuf>,
 }
 
-/// 卸载结果：反注册状态与已删除的文件。
+/// 卸载结果：安装目录与已删除的文件。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UninstallOutcome {
     pub install_dir: PathBuf,
-    pub unregistered: bool,
     pub removed: Vec<PathBuf>,
 }
 
@@ -66,9 +65,19 @@ pub fn install(package_dir: &Path, target: &Path) -> Result<InstallOutcome, Inst
 }
 
 /// 反注册 TSF 并按清单删除安装目录内的文件；用户数据目录一律不动。
+///
+/// 反注册失败时直接返回错误且不删任何文件：注册表还指向安装目录里的 DLL，
+/// 继续删会留下指向已删除 DLL 的 TSF 注册，调用方也会误以为卸载成功。
 pub fn uninstall(target: &Path) -> Result<UninstallOutcome, InstallerError> {
+    uninstall_with(target, unregister_text_service)
+}
+
+fn uninstall_with(
+    target: &Path,
+    unregister: impl FnOnce() -> Result<(), InstallerError>,
+) -> Result<UninstallOutcome, InstallerError> {
     let manifest = InstallManifest::load(target)?;
-    let unregistered = unregister_text_service().is_ok();
+    unregister()?;
     let removed = remove_installed_files(target, &manifest.files)?;
     let manifest_path = InstallManifest::path(target);
     fs::remove_file(&manifest_path)
@@ -76,7 +85,6 @@ pub fn uninstall(target: &Path) -> Result<UninstallOutcome, InstallerError> {
     remove_dir_if_empty(target)?;
     Ok(UninstallOutcome {
         install_dir: target.to_path_buf(),
-        unregistered,
         removed,
     })
 }

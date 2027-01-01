@@ -64,9 +64,8 @@ fn run_uninstall(target: Option<&String>) -> ExitCode {
     match uninstall(&target) {
         Ok(outcome) => {
             println!(
-                "uninstalled from {} (tsf unregistered: {})",
-                outcome.install_dir.display(),
-                outcome.unregistered
+                "uninstalled from {} (tsf unregistered)",
+                outcome.install_dir.display()
             );
             for file in &outcome.removed {
                 println!("  removed {}", file.display());

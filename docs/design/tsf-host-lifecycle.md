@@ -47,4 +47,4 @@ Created / Registered / Focused / Suspended -> Shutdown
 
 ## Windows 实现边界
 
-真实 Windows TSF 层需要在后续阶段实现 COM 类、文本服务注册、焦点事件、`ITfContext` 编辑会话和候选窗口定位。该层可以复用 `TsfHost`，不应把 Windows 句柄、COM 生命周期或注册表逻辑放回 `ferrite-core` / `ferrite-tsf`。
+真实 Windows TSF 层已实现 COM 类、文本服务注册、焦点事件、`ITfContext` 编辑会话和候选窗口定位（见 [按键边界](tsf-windows-key-sink.md)、[候选窗口](candidate-window.md)），复用 `TsfHost`；Windows 句柄、COM 生命周期或注册表逻辑不在 `ferrite-core` / `ferrite-tsf` 中。

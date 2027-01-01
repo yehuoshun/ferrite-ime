@@ -71,17 +71,17 @@ ferrite-installer  Windows 安装、注册和卸载流程（MVP 后段处理）
 - Shift 可以在中文和英文模式间切换；英文模式原样提交字符。
 - Esc 清空未提交组合串；Backspace 按预期回删；候选窗口不会残留在失去焦点的应用上。
 - 重复选择同一候选后，用户词频数据会持久化，并在后续相同输入中影响排序。
-- 候选数量和快捷键配置修改后，重启输入法仍然有效。
+- 候选数量配置修改后，重启输入法仍然有效（已实现）；快捷键配置目前只做持久化，可配置的按键映射尚未接入。
 - 断开网络后，以上核心流程仍能完成。
 - 项目文档列出基础词库来源、许可证、版本和再分发条件。
 
-## 7. 待实现前确认的技术问题
+## 7. 技术问题确认结果
 
-- 选择哪个可再分发的简体中文拼音词库，以及词库的发布和更新方式。
-- Windows TSF 的进程模型、注册方式、32 / 64 位兼容目标和签名策略。
-- 候选窗口采用原生 Win32、Rust GUI 框架还是其他方式。
-- 配置和学习数据的具体目录、格式、迁移和清除接口。
-- 首个可安装测试包的发布方式。
+- 词库：已选定由 MIT 许可的 pinyin-data、phrase-pinyin-data 与 jieba 数据生成的内置 `base_dictionary.tsv`，来源与再分发条件见 [`docs/design/dictionary.md`](docs/design/dictionary.md)；词库更新随版本发布。
+- Windows TSF：采用文本服务 DLL + 注册助手（x64）；注册写 HKLM 需管理员提权（`ferrite-ime-register` + `scripts/register.ps1`）；32 位宿主兼容与 DLL 代码签名尚未实现，列为后续工作。
+- 候选窗口：采用原生 Win32 GDI 非激活窗口，见 [`docs/design/candidate-window.md`](docs/design/candidate-window.md)。
+- 配置与数据：`data_dir()` 约定 `config.conf`、`learning.tsv`、`dictionary.tsv` 三个文件，可用 `FERRITE_IME_DATA_DIR` 覆盖；清除入口为 `ferrite-ime-install purge-data`（`--yes` 确认），见 [`docs/design/config-and-data.md`](docs/design/config-and-data.md)。
+- 首个可安装测试包：GitHub Actions `release.yml` 在 `v*` tag 打包 zip 并附 SHA256 发布 GitHub Release，见 [`docs/development/install-uninstall.md`](docs/development/install-uninstall.md)。
 
 ## 8. 调研结论
 

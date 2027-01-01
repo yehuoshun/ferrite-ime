@@ -1,6 +1,6 @@
 # 注册与反注册（开发构建）
 
-本文记录开发构建 `ferrite-tsf-windows` 的注册前检查、注册与反注册流程。**当前验证状态：** 非管理员预检失败提示、缺失 DLL 校验、PowerShell 脚本语法与缺文件错误分支已验证；**管理员提权后的实际注册/反注册、TSF profile 写入与真实宿主激活尚未验证**，下列需要管理员权限的步骤在首次实测前按待验证流程对待。
+本文记录开发构建 `ferrite-tsf-windows` 的注册前检查、注册与反注册流程。**当前验证状态：** 非管理员预检失败提示、缺失 DLL 校验、PowerShell 脚本语法与缺文件错误分支已在本地验证；管理员权限下的 `register` / `unregister` 与 TSF profile 写入，以及真实宿主加载 DLL 激活输入法已由 GitHub Actions `tsf-e2e.yml` 在 `windows-latest` 上验证；注册失败时的 COM 类 / category 回滚已实现但未在 CI 触发，UAC 提权重启脚本的完整路径仍待人工验收。
 
 ## 前置构建
 
@@ -22,7 +22,7 @@ cargo +stable-x86_64-pc-windows-gnu build -p ferrite-tsf-windows --features com 
 - DLL 不存在：退出码 1，输出 `preflight failed: validate DLL: ...`。
 - DLL 非 PE / 非 DLL / 机器类型与预期不匹配：由 `validate_dll` 拒绝并返回具体原因。
 
-## 注册（待管理员环境实测）
+## 注册
 
 非管理员在 PowerShell 中运行脚本会通过 UAC 重新拉起自身：
 
@@ -40,7 +40,7 @@ cargo +stable-x86_64-pc-windows-gnu build -p ferrite-tsf-windows --features com 
 .\target\debug\ferrite-ime-register.exe status
 ```
 
-## 反注册（待管理员环境实测）
+## 反注册
 
 ```powershell
 .\scripts\unregister.ps1
@@ -56,10 +56,14 @@ cargo +stable-x86_64-pc-windows-gnu build -p ferrite-tsf-windows --features com 
 - `check` 对缺失 DLL 返回校验错误；
 - `scripts/register.ps1` / `scripts/unregister.ps1` 在 Windows PowerShell 5.1 与 PowerShell 7 下语法解析无错误，缺少 helper / DLL 时 exit 1 且不触发 UAC。
 
+已验证（GitHub Actions `tsf-e2e.yml`，`windows-latest`）：
+
+- 管理员权限下 `register` / `unregister` 的真实写入与 TSF profile 写入；
+- 系统 TSF 宿主加载 DLL、激活输入法、按键与候选窗显示。
+
 未验证：
 
-- 管理员权限下 `register` / `unregister` 的真实写入与回滚；
 - UAC 提权重启脚本的完整路径；
-- 系统 TSF 宿主加载 DLL、激活输入法、按键与候选窗显示；
+- 注册失败时的 COM 类 / category 回滚路径（已实现，未在 CI 触发）；
 - 32 位宿主兼容（当前只构建 x64）；
-- DLL 签名与安装包。
+- DLL 签名（测试包已由 `release.yml` 提供）。

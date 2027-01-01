@@ -58,8 +58,8 @@ UTF-8 纯文本，每行 `key=value`；空行和 `#` 开头的注释忽略。文
 - `TsfHost::with_runtime(context, &HostRuntime)` 用加载的配置、词库与学习数据创建适配层：
   - `candidate_count` 直接作为 `TsfAdapter` 的候选上限生效；
   - 词库采用内置基础词库与 `dictionary_file` 用户词库合并后的结果注入 `Engine`；候选排序先看学习频次，再看词典权重；
-  - `theme` 与 `shortcuts` 已载入并通过 `TsfHost::config()` 暴露，供后续候选窗口和按键映射使用（当前不影响按键映射，`Shift` 切换模式仍为固定实现）；
+  - `theme` 已用于候选窗口的浅色/深色主题解析；`shortcuts` 已载入并通过 `TsfHost::config()` 暴露，但尚未驱动按键映射（`Shift` 切换模式、`PageUp` / `PageDown` 翻页仍为固定实现）；
   - 学习表通过 `Engine::with_learning` 注入，选词后候选排序立即使用新频次。
 - 学习数据落盘：`TsfHost::handle_key` 在选词成功后把 `LearningStore` 保存到 `learning_path`（`Engine` 内部只在选词时累加内存频次）；保存失败不会回滚已提交文本，错误记录在 `TsfHost::learning_error()`，下次保存成功后清空，`shutdown` 时也会重试未落盘的改动。输入普通字母或移动光标不会写盘。
 - Windows TSF 层：`IClassFactory::CreateInstance` 通过 `TsfTextServiceCom::from_default_runtime()` 创建对象，链路为 `TsfTextServiceCom::from_default_runtime` → `WindowsTsfTextService::with_runtime` → `ComTsfBridge::with_runtime` → `WindowsKeySink::with_runtime` → `TsfHost::with_runtime`；运行时加载警告通过 `TsfHost::runtime_warning()` 可查。
-- 尚未接入：`theme` 的候选窗渲染、`shortcuts` 的可配置按键映射与翻页键、候选窗口 UI。
+- 尚未接入：`shortcuts` 的可配置按键映射与翻页键（候选窗口 UI 与 `theme` 渲染已接入）。

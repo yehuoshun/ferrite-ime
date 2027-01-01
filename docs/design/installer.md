@@ -15,7 +15,7 @@
 
 ## 安装清单
 
-安装最后一步写 `install-manifest.txt`：`manifest_version=1`、`version=` 加每行一个相对路径。清单是卸载的唯一依据——卸载不扫描目录通配删除，清单里没有的文件不会被删（`licenses/` 子目录内文件也在清单里）。解析时拒绝绝对路径和 `..`，防止被改写的清单把删除指到安装目录之外。
+安装最后一步写 `install-manifest.txt`：`manifest_version=1`、`version=` 加每行一个相对路径。清单是卸载的唯一依据——卸载不扫描目录通配删除，清单里没有的文件不会被删（`licenses/` 子目录内文件也在清单里）。解析时拒绝绝对路径、`..`、带根路径（如 `\Users\x`）与盘符前缀（如 `C:x`），防止被改写的清单把删除指到安装目录之外。
 
 ## 载荷与校验
 
@@ -35,4 +35,4 @@
 
 ## 验证
 
-`installer-e2e.yml`（GitHub Actions，windows-latest）：打包目录（三份二进制 + README + licenses）→ `install` 逐文件断言 → `status` 断言 `installed: true` 与版本 → 注册后 `status` 断言注册 DLL 指向安装目录 → `uninstall` 断言文件删除且三个用户数据文件原样 → 再注册再反注册确保 runner 干净 → `purge-data` dry run 退出码 2 且文件未动、`--yes` 后文件消失。真实 TSF 激活链路仍由 `tsf-e2e.yml` 覆盖，本工作流只验证交付层。
+`installer-e2e.yml`（GitHub Actions，windows-latest）：打包目录（三份二进制 + README + licenses）→ `install` 逐文件断言 → `status` 断言 `installed: true` 与版本 → 注册后 `status` 断言注册 DLL 指向安装目录 → `uninstall` 断言文件删除且三个用户数据文件原样 → `ferrite-ime-register status` 断言已反注册（`not registered`）→ `purge-data` dry run 退出码 2 且文件未动、`--yes` 后文件消失。真实 TSF 激活链路仍由 `tsf-e2e.yml` 覆盖，本工作流只验证交付层。

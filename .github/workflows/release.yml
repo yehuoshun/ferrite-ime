@@ -59,7 +59,7 @@ jobs:
 
             安装：解压后在管理员 PowerShell 运行 `scripts\install.ps1`。
             卸载：管理员 PowerShell 运行 `scripts\uninstall.ps1`（保留用户数据）。
-            校验：`certutil -hashfile ferrite-ime-windows-x64.zip SHA256` 对比 `.sha256` 文件。
+            校验：`certutil -hashfile ferrite-ime-<tag>-windows-x64.zip SHA256` 对比 `.sha256` 文件。
 
             未做代码签名，首次运行 SmartScreen 可能提示；输入法服务 DLL 不随包激活，需执行安装脚本注册后生效。
         env:
